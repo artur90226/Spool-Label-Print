@@ -25,6 +25,7 @@ def validate_base_url(base_url: str) -> str:
     if (
         parsed.scheme not in ("http", "https")
         or not parsed.netloc
+        or not parsed.hostname
         or parsed.username
         or parsed.password
         or parsed.query
