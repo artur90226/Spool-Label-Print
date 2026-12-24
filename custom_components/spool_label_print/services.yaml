@@ -1,0 +1,64 @@
+print_png:
+  name: Print exported PNG
+  description: Send a PNG exported by BamBuddy to the configured NIIMBOT printer. No label artwork is generated here.
+  fields:
+    image:
+      name: PNG data URI
+      required: true
+      example: "data:image/png;base64,iVBORw0KGgo..."
+      selector:
+        text:
+          multiline: true
+    printer_entity:
+      name: NIIMBOT printer entity
+      required: true
+      example: image.niimbot_label
+      selector:
+        entity:
+          integration: niimbot
+          domain: image
+    width:
+      name: Image width
+      required: true
+      example: 384
+      selector:
+        number:
+          min: 1
+          max: 1600
+          mode: box
+    height:
+      name: Image height
+      required: true
+      example: 288
+      selector:
+        number:
+          min: 1
+          max: 1600
+          mode: box
+    copies:
+      name: Copies
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    density:
+      name: Print density
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
+    label_type:
+      name: Label type
+      selector:
+        number:
+          min: 1
+          max: 11
+          mode: box
+    preview:
+      name: Preview only
+      default: false
+      selector:
+        boolean:
