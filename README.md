@@ -1,3 +1,5 @@
+⚠️ TEST VERSION – This project is currently for testing and development only. Please do not install or use it yet. Features may be incomplete or unstable.
+
 # Spool Label Print
 
 Home Assistant integration that sends BamBuddy spool labels to a NIIMBOT printer. BamBuddy renders the label; this integration does not recreate its artwork.
