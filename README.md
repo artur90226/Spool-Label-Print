@@ -8,7 +8,7 @@ Unofficial Home Assistant companion for retrieving filament spool data from BamB
 Copy `custom_components/spool_label_print` into `<config>/custom_components/` and restart Home Assistant. Then add **Spool Label Print** under Settings → Devices & services.
 
 ## Configure
-- BamBuddy base URL, e.g. `http://192.168.23.10:8000`
+- BamBuddy base URL, e.g. `http://BAMBUDDY-IP:8000`
 - BamBuddy API key
 
 The integration reads `/api/v1/inventory/spools` using `X-API-Key` and Bearer authentication. Credentials are stored in the Home Assistant config entry, not in YAML.
