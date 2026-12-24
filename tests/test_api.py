@@ -1,14 +1,24 @@
+import importlib.util
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.spool_label_print.api import (
-    BamBuddyApiError,
-    BamBuddyAuthError,
-    BamBuddyClient,
-    png_dimensions,
-    validate_base_url,
+API_PATH = (
+    Path(__file__).parents[1]
+    / "custom_components"
+    / "spool_label_print"
+    / "api.py"
 )
+SPEC = importlib.util.spec_from_file_location("spool_label_print_api", API_PATH)
+api = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(api)
+
+BamBuddyApiError = api.BamBuddyApiError
+BamBuddyAuthError = api.BamBuddyAuthError
+BamBuddyClient = api.BamBuddyClient
+png_dimensions = api.png_dimensions
+validate_base_url = api.validate_base_url
 
 
 class ResponseContext:
@@ -33,7 +43,7 @@ def make_png(width=320, height=240):
 
 
 def test_validate_base_url():
-    assert validate_base_url(" http://bambuddy.local:8000/ ") == "http://bambuddy.local:8000"
+    assert validate_base_url(" http://example.invalid:8000/ ") == "http://example.invalid:8000"
     with pytest.raises(ValueError):
         validate_base_url("file:///etc/passwd")
     with pytest.raises(ValueError):
@@ -55,7 +65,7 @@ async def test_get_spools_uses_bambuddy_api_key_header():
 
     session = MagicMock()
     session.get.return_value = ResponseContext(response)
-    client = BamBuddyClient("http://bambuddy.local:8000", "test-key", session)
+    client = BamBuddyClient("http://example.invalid:8000", "test-key", session)
 
     assert await client.get_spools() == [{"id": 12, "material": "PLA"}]
     args, kwargs = session.get.call_args
@@ -69,7 +79,7 @@ async def test_get_spools_rejects_bad_api_key():
     response.status = 401
     session = MagicMock()
     session.get.return_value = ResponseContext(response)
-    client = BamBuddyClient("http://bambuddy.local:8000", "wrong", session)
+    client = BamBuddyClient("http://example.invalid:8000", "wrong", session)
 
     with pytest.raises(BamBuddyAuthError):
         await client.get_spools()
@@ -83,7 +93,7 @@ async def test_render_spool_label_posts_supported_bambuddy_request():
     response.read = AsyncMock(return_value=make_png())
     session = MagicMock()
     session.post.return_value = ResponseContext(response)
-    client = BamBuddyClient("http://bambuddy.local:8000", "test-key", session)
+    client = BamBuddyClient("http://example.invalid:8000", "test-key", session)
 
     assert await client.render_spool_label(12) == make_png()
     args, kwargs = session.post.call_args
