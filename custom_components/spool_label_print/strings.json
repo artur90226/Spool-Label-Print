@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect BamBuddy",
+        "description": "Enter the BamBuddy URL and API key.",
+        "data": {
+          "url": "BamBuddy URL",
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect or the API key was rejected."
+    },
+    "abort": {
+      "already_configured": "This BamBuddy server is already configured."
+    }
+  }
+}
