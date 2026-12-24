@@ -1,4 +1,4 @@
-⚠️ TEST VERSION – This project is currently for testing and development only. Please do not install or use it yet. Features may be incomplete or unstable.
+⚠️ **TEST VERSION — DO NOT INSTALL OR USE YET.** This project is currently for testing and development only. Features may be incomplete or unstable.
 
 # Spool Label Print
 
@@ -19,7 +19,21 @@ The initial B1 preset uses BamBuddy's `box_40x30` label template at 203 dpi (320
 - A BamBuddy API key with `inventory:read` permission when authentication is enabled.
 - The separate `hass-niimbot` integration installed and configured with the NIIMBOT B1.
 
-## Install
+## Installation via HACS
+
+> **Do not install this yet.** The repository is published for testing and development only. These are the intended HACS installation steps for when the project is declared ready.
+
+1. Open **HACS → Integrations** in Home Assistant.
+2. Open the menu in the top-right corner and select **Custom repositories**.
+3. Enter the repository URL: `https://github.com/artur90226/Spool-Label-Print`
+4. Select **Integration** as the category and click **Add**.
+5. Close the dialog, search HACS for **Spool Label Print**, open it and select **Download**.
+6. Restart Home Assistant.
+7. Go to **Settings → Devices & services → Add integration**, search for **Spool Label Print**, and complete the setup with your BamBuddy base URL and API key.
+
+If HACS does not show the integration immediately, refresh the HACS page and search again.
+
+## Manual installation
 
 Copy the `custom_components/spool_label_print` directory into your Home Assistant `custom_components` directory, then restart Home Assistant.
 
