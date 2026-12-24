@@ -51,7 +51,7 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(
                     CONF_BASE_URL,
-                    default="http://bambuddy.local:8000",
+                    default="http://example.invalid:8000",
                 ): str,
                 vol.Optional(CONF_API_KEY, default=""): str,
             }
