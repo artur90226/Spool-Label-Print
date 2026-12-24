@@ -1,0 +1,6 @@
+action: spool_label_print.print_spool_label
+data:
+  spool_id: 123
+  printer_entity: image.niimbot_last_label_made
+  copies: 1
+  preview: true

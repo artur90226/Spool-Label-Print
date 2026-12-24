@@ -1,7 +1,15 @@
 [project]
 name = "spool-label-print"
-version = "0.2.0"
+version = "0.3.0"
 requires-python = ">=3.11"
+description = "Home Assistant integration to print BamBuddy spool labels on NIIMBOT printers"
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "aiohttp>=3.9"
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

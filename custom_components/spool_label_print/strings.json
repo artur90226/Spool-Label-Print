@@ -3,15 +3,17 @@
     "step": {
       "user": {
         "title": "Connect BamBuddy",
-        "description": "Enter the BamBuddy URL and API key.",
+        "description": "Enter the BamBuddy base URL and an API key with inventory read permission.",
         "data": {
-          "url": "BamBuddy URL",
+          "base_url": "BamBuddy URL",
           "api_key": "API key"
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not connect or the API key was rejected."
+      "invalid_url": "Enter a valid HTTP or HTTPS URL.",
+      "invalid_auth": "The API key was rejected or lacks inventory read permission.",
+      "cannot_connect": "Could not connect to BamBuddy or its response was invalid."
     },
     "abort": {
       "already_configured": "This BamBuddy server is already configured."

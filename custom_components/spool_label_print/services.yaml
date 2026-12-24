@@ -1,40 +1,75 @@
+print_spool_label:
+  name: Print BamBuddy spool label
+  description: Render one spool with BamBuddy's own label renderer and print the PNG on a NIIMBOT B1.
+  fields:
+    spool_id:
+      name: BamBuddy spool ID
+      description: Numeric spool ID from the BamBuddy inventory.
+      required: true
+      example: 123
+      selector:
+        number:
+          min: 1
+          mode: box
+    printer_entity:
+      name: NIIMBOT printer
+      description: Select any entity belonging to the configured NIIMBOT printer.
+      required: true
+      selector:
+        entity:
+          integration: niimbot
+    bambuddy_entry_id:
+      name: BamBuddy connection entry ID
+      description: Only needed when more than one BamBuddy server is configured.
+      required: false
+      selector:
+        text:
+    copies:
+      name: Copies
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    density:
+      name: Print density
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
+    label_type:
+      name: Label type
+      selector:
+        number:
+          min: 1
+          max: 11
+          mode: box
+    preview:
+      name: Preview only
+      description: Render the label and update the NIIMBOT image entity without printing.
+      default: false
+      selector:
+        boolean:
+
 print_png:
-  name: Print exported PNG
-  description: Send a PNG exported by BamBuddy to the configured NIIMBOT printer. No label artwork is generated here.
+  name: Print PNG
+  description: Print an existing PNG data URI through the configured NIIMBOT printer.
   fields:
     image:
       name: PNG data URI
       required: true
-      example: "data:image/png;base64,iVBORw0KGgo..."
+      example: "data:image/png;base64,..."
       selector:
         text:
           multiline: true
     printer_entity:
-      name: NIIMBOT printer entity
+      name: NIIMBOT printer
       required: true
-      example: image.niimbot_label
       selector:
         entity:
           integration: niimbot
-          domain: image
-    width:
-      name: Image width
-      required: true
-      example: 384
-      selector:
-        number:
-          min: 1
-          max: 1600
-          mode: box
-    height:
-      name: Image height
-      required: true
-      example: 288
-      selector:
-        number:
-          min: 1
-          max: 1600
-          mode: box
     copies:
       name: Copies
       default: 1

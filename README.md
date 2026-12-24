@@ -1,22 +1,66 @@
 # Spool Label Print
 
-Unofficial Home Assistant companion for retrieving filament spool data from BamBuddy and preparing it for NIIMBOT printing.
+Home Assistant integration that sends BamBuddy spool labels to a NIIMBOT printer. BamBuddy renders the label; this integration does not recreate its artwork.
 
-**Current implementation:** BamBuddy API client + Home Assistant config flow + `spool_label_print.print_png` action. For NIIMBOT B1, the action hands a PNG data URI to the installed `hass-niimbot` integration as an `imagespec` `dlimg` element. It does not redraw the label layout.
+## What it does
 
-## Install (development)
-Copy `custom_components/spool_label_print` into `<config>/custom_components/` and restart Home Assistant. Then add **Spool Label Print** under Settings → Devices & services.
+1. Reads the BamBuddy inventory to validate the connection.
+2. Requests a PNG for one spool from BamBuddy's label-rendering API.
+3. Passes that PNG to the installed `hass-niimbot` integration using its supported `niimbot.print` action and `dlimg` image element.
 
-## Configure
-- BamBuddy base URL, e.g. `http://BAMBUDDY-IP:8000`
-- BamBuddy API key
+The initial B1 preset uses BamBuddy's `box_40x30` label template at 203 dpi (320 × 240 pixels). This fits the NIIMBOT B1's 384-pixel printhead. Other PNGs wider than 384 pixels are rejected before the printer is contacted.
 
-The integration reads `/api/v1/inventory/spools` using `X-API-Key` and Bearer authentication. Credentials are stored in the Home Assistant config entry, not in YAML.
+## Requirements
 
-## Next milestones
-1. Confirm the BamBuddy label designer's export mechanism (public API vs browser-side PNG generation).
-2. Add a preview/export pipeline without duplicating BamBuddy's layout if a supported export exists.
-3. Add a NIIMBOT adapter after confirming the printer model and supported image-print path.
-4. Add a Lovelace card for spool selection, preview and print.
+- Home Assistant 2026.8 or newer.
+- BamBuddy with its REST API available.
+- A BamBuddy API key with `inventory:read` permission when authentication is enabled.
+- The separate `hass-niimbot` integration installed and configured with the NIIMBOT B1.
+
+## Install
+
+Copy the `custom_components/spool_label_print` directory into your Home Assistant `custom_components` directory, then restart Home Assistant.
+
+Add **Spool Label Print** under **Settings → Devices & services → Add integration**. Enter the BamBuddy base URL and API key. Leave the key empty only if BamBuddy authentication is disabled.
+
+## Print a spool label
+
+Open **Developer tools → Actions** and run:
+
+```yaml
+action: spool_label_print.print_spool_label
+data:
+  spool_id: 123
+  printer_entity: image.niimbot_last_label_made
+  copies: 1
+  preview: true
+```
+
+Replace the example spool ID and select an entity belonging to your NIIMBOT printer. Start with `preview: true`: BamBuddy renders the PNG and hass-niimbot updates its last-label image entity without printing. After checking the preview, set `preview: false` to print.
+
+The action uses BamBuddy's built-in `box_40x30` layout. It requests a single PNG through `POST /api/v1/inventory/labels` with `format: png` and `dpi: 203`.
+
+## Actions
+
+### `spool_label_print.print_spool_label`
+
+- `spool_id` — required BamBuddy spool ID.
+- `printer_entity` — required NIIMBOT entity target.
+- `copies` — optional, defaults to 1.
+- `density` — optional; omitted means the NIIMBOT model default.
+- `label_type` — optional; omitted means the printer's loaded-roll default.
+- `preview` — optional, defaults to false.
+- `bambuddy_entry_id` — only required if multiple BamBuddy connections are configured.
+
+### `spool_label_print.print_png`
+
+Accepts an existing `data:image/png;base64,...` URI and sends it through the same NIIMBOT path. This is intended for future upload/export workflows; do not store a full PNG data URI in an `input_text` helper because Home Assistant text helpers have small state limits.
+
+## Notes
+
+- The current B1 workflow prints the BamBuddy `box_40x30` template. A custom label sheet or a different template may exceed the B1 printhead width.
+- The integration uses BamBuddy's documented API endpoints `GET /api/v1/inventory/spools` and `POST /api/v1/inventory/labels`.
+- A physical print has not yet been verified on the user's printer. Run a preview first, then test with one copy.
+- No local IP addresses, hostnames, API keys, or other private network values belong in this repository. Use placeholders in examples.
 
 This project is unofficial and is not affiliated with or endorsed by BamBuddy or NIIMBOT.

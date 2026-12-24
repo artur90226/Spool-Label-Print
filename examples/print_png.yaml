@@ -1,8 +1,9 @@
+# Low-level action for an existing PNG data URI.
+# Supply the data URI from a proper upload/automation pipeline; do not use input_text
+# for a full PNG because Home Assistant text helpers have small state limits.
 action: spool_label_print.print_png
 data:
-  image: "{{ states('input_text.bambuddy_png_data_uri') }}"
-  printer_entity: image.niimbot_label
-  width: 384
-  height: 288
+  image: "data:image/png;base64,REPLACE_WITH_BASE64_PNG"
+  printer_entity: image.niimbot_last_label_made
   copies: 1
   preview: true
