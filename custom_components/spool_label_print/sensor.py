@@ -67,11 +67,24 @@ async def async_setup_entry(
     coordinator = BamBuddySpoolCoordinator(hass, client, entry)
     await coordinator.async_config_entry_first_refresh()
 
-    hass.data[DOMAIN].setdefault("coordinators", {})[entry.entry_id] = coordinator
+    known_ids = set(coordinator.data)
     async_add_entities(
         BamBuddySpoolSensor(coordinator, entry, spool_id)
-        for spool_id in coordinator.data
+        for spool_id in known_ids
     )
+
+    def add_new_spools() -> None:
+        """Create entities when new spools appear in the inventory."""
+        new_ids = set(coordinator.data) - known_ids
+        if not new_ids:
+            return
+        known_ids.update(new_ids)
+        async_add_entities(
+            BamBuddySpoolSensor(coordinator, entry, spool_id)
+            for spool_id in sorted(new_ids)
+        )
+
+    coordinator.async_add_listener(add_new_spools)
 
 
 class BamBuddySpoolSensor(CoordinatorEntity[BamBuddySpoolCoordinator], SensorEntity):
