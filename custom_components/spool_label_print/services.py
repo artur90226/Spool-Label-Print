@@ -39,7 +39,7 @@ _COMMON_PRINT_FIELDS = {
 
 PRINT_SPOOL_SCHEMA = vol.Schema(
     {
-        vol.Required("spool_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Required("spool_select_entity"): str,
         **_COMMON_PRINT_FIELDS,
         vol.Optional("bambuddy_entry_id"): str,
     }
@@ -194,13 +194,28 @@ async def _send_png_to_niimbot(
 
 
 async def _async_print_spool_label(hass: HomeAssistant, call: ServiceCall) -> None:
+    select_entity_id = call.data["spool_select_entity"]
+    selected_spool = hass.states.get(select_entity_id)
+    if selected_spool is None:
+        raise HomeAssistantError(
+            f"The selected BamBuddy spool dropdown {select_entity_id} is unavailable."
+        )
+    if not select_entity_id.startswith("select."):
+        raise ServiceValidationError("spool_select_entity must be a select entity.")
+
+    spool_id = selected_spool.attributes.get("selected_spool_id")
+    if isinstance(spool_id, bool) or not isinstance(spool_id, int) or spool_id < 1:
+        raise HomeAssistantError(
+            "No spool is selected in the BamBuddy dropdown. Select a spool first."
+        )
+
     client = _get_bambuddy_client(
         hass,
         call.data.get("bambuddy_entry_id"),
     )
     try:
         png = await client.render_spool_label(
-            call.data["spool_id"],
+            spool_id,
             template=DEFAULT_LABEL_TEMPLATE,
             dpi=DEFAULT_LABEL_DPI,
         )
