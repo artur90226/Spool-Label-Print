@@ -1,10 +1,12 @@
 {
   "domain": "spool_label_print",
   "name": "Spool Label Print",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "documentation": "https://github.com/artur90226/Spool-Label-Print",
   "issue_tracker": "https://github.com/artur90226/Spool-Label-Print/issues",
-  "codeowners": ["@artur90226"],
+  "codeowners": [
+    "@artur90226"
+  ],
   "config_flow": true,
   "iot_class": "local_polling"
 }
