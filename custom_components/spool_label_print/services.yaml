@@ -31,21 +31,39 @@ print_spool_label:
         number:
           min: 1
           max: 99
-          mode: box
+          step: 1
+          mode: slider
     density:
       name: Print density
+      description: Leave empty to use the printer model's default. The supported range depends on the NIIMBOT model.
       selector:
         number:
           min: 1
           max: 20
-          mode: box
+          step: 1
+          mode: slider
     label_type:
       name: Label type
+      description: Leave empty to use the detected roll type or printer default.
       selector:
-        number:
-          min: 1
-          max: 11
-          mode: box
+        select:
+          options:
+            - label: Gap (1)
+              value: "1"
+            - label: Black mark (2)
+              value: "2"
+            - label: Continuous (3)
+              value: "3"
+            - label: Perforated (4)
+              value: "4"
+            - label: Transparent (5)
+              value: "5"
+            - label: PVC tag (6)
+              value: "6"
+            - label: Black mark gap (10)
+              value: "10"
+            - label: Heat-shrink tube (11)
+              value: "11"
     preview:
       name: Preview only
       description: Render the label and update the NIIMBOT image entity without printing.
