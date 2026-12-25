@@ -55,13 +55,13 @@ Open **Developer tools → Actions** and run:
 ```yaml
 action: spool_label_print.print_spool_label
 data:
-  spool_id: 123
+  spool_select_entity: select.bambuddy_spule
   printer_entity: image.niimbot_last_label_made
   copies: 1
   preview: true
 ```
 
-Replace the example spool ID and select an entity belonging to your NIIMBOT printer. Start with `preview: true`: BamBuddy renders the PNG and hass-niimbot updates its last-label image entity without printing. After checking the preview, set `preview: false` to print.
+Select the BamBuddy **Spule** select entity in the action, then choose the desired spool in that entity's dropdown before running the action. The action reads the selected spool ID from that entity automatically; you no longer enter a numeric ID. Also select an entity belonging to your NIIMBOT printer. Start with `preview: true`: BamBuddy renders the PNG and hass-niimbot updates its last-label image entity without printing. After checking the preview, set `preview: false` to print.
 
 The action uses BamBuddy's built-in `box_40x30` layout. It requests a single PNG through `POST /api/v1/inventory/labels` with `format: png` and `dpi: 203`.
 
@@ -69,7 +69,7 @@ The action uses BamBuddy's built-in `box_40x30` layout. It requests a single PNG
 
 ### `spool_label_print.print_spool_label`
 
-- `spool_id` — required BamBuddy spool ID.
+- `spool_select_entity` — required entity selector for the BamBuddy **Spule** dropdown. Select the desired spool in that dropdown first; its selected numeric ID is read automatically.
 - `printer_entity` — required NIIMBOT entity target.
 - `copies` — optional, defaults to 1.
 - `density` — optional slider (1–20); leave empty to use the NIIMBOT model default. The supported range depends on the printer model.
