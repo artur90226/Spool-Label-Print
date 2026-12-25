@@ -72,14 +72,14 @@ The action uses BamBuddy's built-in `box_40x30` layout. It requests a single PNG
 - `spool_id` — required BamBuddy spool ID.
 - `printer_entity` — required NIIMBOT entity target.
 - `copies` — optional, defaults to 1.
-- `density` — optional; omitted means the NIIMBOT model default.
-- `label_type` — optional; omitted means the printer's loaded-roll default.
+- `density` — optional slider (1–20); leave empty to use the NIIMBOT model default. The supported range depends on the printer model.
+- `label_type` — optional dropdown: Gap (1), Black mark (2), Continuous (3), Perforated (4), Transparent (5), PVC tag (6), Black mark gap (10), or Heat-shrink tube (11). Leave empty to use the detected roll type or printer default.
 - `preview` — optional, defaults to false.
 - `bambuddy_entry_id` — only required if multiple BamBuddy connections are configured.
 
 ### `spool_label_print.print_png`
 
-Accepts an existing `data:image/png;base64,...` URI and sends it through the same NIIMBOT path. This is intended for future upload/export workflows; do not store a full PNG data URI in an `input_text` helper because Home Assistant text helpers have small state limits.
+Accepts an existing `data:image/png;base64,...` URI and sends it through the same NIIMBOT path. It offers the same density slider and label-type dropdown as `print_spool_label`. This is intended for future upload/export workflows; do not store a full PNG data URI in an `input_text` helper because Home Assistant text helpers have small state limits.
 
 ## Notes
 
