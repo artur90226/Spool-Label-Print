@@ -39,7 +39,16 @@ Copy the `custom_components/spool_label_print` directory into your Home Assistan
 
 Add **Spool Label Print** under **Settings → Devices & services → Add integration**. Enter the BamBuddy base URL and API key. Leave the key empty only if BamBuddy authentication is disabled.
 
-## Spool inventory sensors\n\nAfter setup, the integration creates one sensor for each active spool returned by BamBuddy's `GET /api/v1/inventory/spools` endpoint. The sensor state is the numeric BamBuddy spool ID; its entity ID is suggested as `sensor.bambuddy_spool_<id>` (for example, `sensor.bambuddy_spool_123`). The full spool record is exposed as state attributes, including material, brand, color, weights, and other fields returned by BamBuddy.\n\nThe inventory is refreshed every five minutes. New spools are added as entities after the next refresh. Archived or removed spools become unavailable. No printer or AMS is required for these inventory sensors.\n\n## Print a spool label
+## Spool inventory entities
+
+After setup, the integration provides:
+
+- One sensor for every active spool returned by BamBuddy's `GET /api/v1/inventory/spools` endpoint. The sensor state is the numeric BamBuddy spool ID and its attributes contain the complete spool record.
+- A dropdown select entity named **BamBuddy Spule**. It lists active spools as `Brand Material Subtype Color (#ID)`. Select a spool to expose its full record as attributes on the dropdown entity, including a German-labelled `filament` view and the original API field names.
+
+The dropdown and inventory sensors refresh every five minutes. New spools appear after the next refresh. Archived or removed spools disappear from the dropdown; their individual sensor entities become unavailable. No printer or AMS is required for inventory entities.
+
+## Print a spool label
 
 Open **Developer tools → Actions** and run:
 
