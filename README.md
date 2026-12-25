@@ -79,7 +79,7 @@ The action uses BamBuddy's built-in `box_40x30` layout. It requests a single PNG
 
 ### `spool_label_print.print_png`
 
-Accepts an existing `data:image/png;base64,...` URI and sends it through the same NIIMBOT path. It offers the same density slider and label-type dropdown as `print_spool_label`. This is intended for future upload/export workflows; do not store a full PNG data URI in an `input_text` helper because Home Assistant text helpers have small state limits.
+Accepts either an existing `data:image/png;base64,...` URI or an absolute `http://` / `https://` URL to a PNG image and sends it through the same NIIMBOT path. The URL must be reachable from the Home Assistant server and return `image/png` (or `application/octet-stream`). Redirects are not followed. Downloads are limited to 8 MB and must contain a valid PNG. Relative paths such as `/local/label.png` are not accepted; use the full Home Assistant URL, for example `http://homeassistant.local:8123/local/label.png`. It offers the same density slider and label-type dropdown as `print_spool_label`.
 
 ## Notes
 
