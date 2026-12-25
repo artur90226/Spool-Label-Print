@@ -2,7 +2,7 @@
 
 # Spool Label Print
 
-Home Assistant integration that sends BamBuddy spool labels to a NIIMBOT printer. BamBuddy renders the label; this integration does not recreate its artwork.
+Home Assistant integration that exposes BamBuddy spool inventory in Home Assistant and sends BamBuddy-rendered labels to a NIIMBOT printer. BamBuddy renders the label; this integration does not recreate its artwork.
 
 ## What it does
 
@@ -16,7 +16,7 @@ The initial B1 preset uses BamBuddy's `box_40x30` label template at 203 dpi (320
 
 - Home Assistant 2026.8 or newer.
 - BamBuddy with its REST API available.
-- A BamBuddy API key with `inventory:read` permission when authentication is enabled.
+- A BamBuddy API key with **Read Status** permission when authentication is enabled (required by BamBuddy's API for listing spools).
 - The separate `hass-niimbot` integration installed and configured with the NIIMBOT B1.
 
 ## Installation via HACS
@@ -39,7 +39,7 @@ Copy the `custom_components/spool_label_print` directory into your Home Assistan
 
 Add **Spool Label Print** under **Settings → Devices & services → Add integration**. Enter the BamBuddy base URL and API key. Leave the key empty only if BamBuddy authentication is disabled.
 
-## Print a spool label
+## Spool inventory sensors\n\nAfter setup, the integration creates one sensor for each active spool returned by BamBuddy's `GET /api/v1/inventory/spools` endpoint. The sensor state is the numeric BamBuddy spool ID; its entity ID is suggested as `sensor.bambuddy_spool_<id>` (for example, `sensor.bambuddy_spool_123`). The full spool record is exposed as state attributes, including material, brand, color, weights, and other fields returned by BamBuddy.\n\nThe inventory is refreshed every five minutes. New spools are added as entities after the next refresh. Archived or removed spools become unavailable. No printer or AMS is required for these inventory sensors.\n\n## Print a spool label
 
 Open **Developer tools → Actions** and run:
 
