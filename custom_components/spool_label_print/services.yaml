@@ -73,12 +73,13 @@ print_spool_label:
 
 print_png:
   name: Print PNG
-  description: Print an existing PNG data URI through the configured NIIMBOT printer.
+  description: Print a PNG supplied as a data:image/png;base64,... URI or an absolute HTTP(S) URL through the configured NIIMBOT printer.
   fields:
     image:
-      name: PNG data URI
+      name: PNG image or URL
+      description: Enter a PNG data URI or an absolute HTTP(S) URL to a PNG image. The URL must be reachable from Home Assistant.
       required: true
-      example: "data:image/png;base64,..."
+      example: "http://homeassistant.local:8123/local/label.png"
       selector:
         text:
           multiline: true
