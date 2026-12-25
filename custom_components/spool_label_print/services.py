@@ -6,9 +6,13 @@ import base64
 import binascii
 import re
 
+import aiohttp
+from yarl import URL
+
 import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .api import BamBuddyApiError, png_dimensions
@@ -55,11 +59,16 @@ def _decode_png_data_uri(value: str) -> bytes:
         raise ServiceValidationError("PNG data URI is too large.")
     match = DATA_URI_RE.fullmatch(value)
     if not match:
-        raise ServiceValidationError("image must be a data:image/png;base64,... URI.")
+        raise ServiceValidationError("Invalid PNG data URI.")
     try:
         raw = base64.b64decode(match.group(1), validate=True)
     except (binascii.Error, ValueError) as err:
         raise ServiceValidationError("PNG data URI contains invalid base64.") from err
+    return _validate_png(raw)
+
+
+def _validate_png(raw: bytes) -> bytes:
+    """Validate PNG size and dimensions."""
     if len(raw) > MAX_IMAGE_BYTES:
         raise ServiceValidationError("PNG image exceeds the 8 MB safety limit.")
     try:
@@ -67,6 +76,46 @@ def _decode_png_data_uri(value: str) -> bytes:
     except BamBuddyApiError as err:
         raise ServiceValidationError(str(err)) from err
     return raw
+
+
+async def _load_png(hass: HomeAssistant, value: str) -> bytes:
+    """Load a PNG from a data URI or an absolute HTTP(S) URL."""
+    if value.startswith("data:"):
+        return _validate_png(_decode_png_data_uri(value))
+
+    try:
+        url = URL(value)
+    except (TypeError, ValueError) as err:
+        raise ServiceValidationError(
+            "image must be a PNG data URI or an absolute HTTP(S) URL."
+        ) from err
+
+    if url.scheme not in ("http", "https") or not url.host or url.user or url.password:
+        raise ServiceValidationError(
+            "image URL must use HTTP or HTTPS and must not contain credentials."
+        )
+
+    session = async_get_clientsession(hass)
+    try:
+        async with session.get(
+            str(url),
+            timeout=aiohttp.ClientTimeout(total=20),
+            allow_redirects=False,
+        ) as response:
+            if response.status != 200:
+                raise HomeAssistantError(
+                    f"Could not load PNG URL (HTTP {response.status})."
+                )
+            content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+            if content_type not in ("image/png", "application/octet-stream"):
+                raise ServiceValidationError(
+                    f"URL returned {content_type or 'an unknown content type'}, not PNG."
+                )
+            raw = await response.content.read(MAX_IMAGE_BYTES + 1)
+    except (aiohttp.ClientError, TimeoutError) as err:
+        raise HomeAssistantError(f"Could not download PNG from URL: {err}") from err
+
+    return _validate_png(raw)
 
 
 def _encode_png_data_uri(raw: bytes) -> str:
@@ -170,7 +219,7 @@ async def _async_print_spool_label(hass: HomeAssistant, call: ServiceCall) -> No
 
 
 async def _async_print_png(hass: HomeAssistant, call: ServiceCall) -> None:
-    png = _decode_png_data_uri(call.data["image"])
+    png = await _load_png(hass, call.data["image"])
     await _send_png_to_niimbot(
         hass,
         png,
