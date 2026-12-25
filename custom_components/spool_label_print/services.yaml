@@ -2,15 +2,14 @@ print_spool_label:
   name: Print BamBuddy spool label
   description: Render one spool with BamBuddy's own label renderer and print the PNG on a NIIMBOT B1.
   fields:
-    spool_id:
-      name: BamBuddy spool ID
-      description: Numeric spool ID from the BamBuddy inventory.
+    spool_select_entity:
+      name: BamBuddy spool dropdown
+      description: Select the BamBuddy Spule entity. Choose the actual spool in that entity's dropdown before running this action.
       required: true
-      example: 123
       selector:
-        number:
-          min: 1
-          mode: box
+        entity:
+          domain: select
+          integration: spool_label_print
     printer_entity:
       name: NIIMBOT printer
       description: Select any entity belonging to the configured NIIMBOT printer.
