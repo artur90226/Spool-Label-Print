@@ -123,5 +123,65 @@ class BamBuddySpoolSensor(CoordinatorEntity[BamBuddySpoolCoordinator], SensorEnt
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose the spool record fields as entity attributes."""
-        return dict(self.coordinator.data.get(self._spool_id, {}))
+        """Expose every BamBuddy field plus a German, clearly labelled view."""
+        spool = dict(self.coordinator.data.get(self._spool_id, {}))
+
+        # Keep the original API keys at the top level for templates and
+        # automations. The nested "filament" view makes the meaning of each
+        # value clear in the Home Assistant entity dialog.
+        field_labels = {
+            "id": "Spulen-ID",
+            "material": "Material",
+            "subtype": "Material-Untertyp",
+            "brand": "Marke",
+            "color_name": "Farbname",
+            "rgba": "Farbe (RGBA)",
+            "extra_colors": "Zusätzliche Farben",
+            "effect_type": "Materialeffekt",
+            "label_weight": "Filament-Nettogewicht laut Etikett (g)",
+            "core_weight": "Leergewicht der Spule (g)",
+            "core_weight_catalog_id": "Leergewicht-Katalog-ID",
+            "weight_used": "Verbrauchtes Filament (g)",
+            "weight_used_baseline": "Verbrauchs-Basiswert (g)",
+            "slicer_filament": "Slicer-Filament-ID",
+            "slicer_filament_name": "Slicer-Filamentname",
+            "nozzle_temp_min": "Minimale Düsentemperatur (°C)",
+            "nozzle_temp_max": "Maximale Düsentemperatur (°C)",
+            "note": "Notiz",
+            "tag_uid": "Tag-UID",
+            "tray_uuid": "Tray-UUID",
+            "data_origin": "Datenherkunft",
+            "tag_type": "Tag-Typ",
+            "cost_per_kg": "Kosten pro kg",
+            "weight_locked": "Gewicht gesperrt",
+            "last_scale_weight": "Letztes Waagengewicht (g)",
+            "last_weighed_at": "Zuletzt gewogen am",
+            "category": "Kategorie",
+            "low_stock_threshold_pct": "Mindestbestand-Schwelle (%)",
+            "material_number": "Material-/Artikelnummer",
+            "storage_location": "Lagerort",
+            "location_id": "Lagerort-ID",
+            "added_full": "Als volle Spule hinzugefügt",
+            "last_used": "Zuletzt verwendet",
+            "last_dried_at": "Zuletzt getrocknet am",
+            "last_dried_temp": "Letzte Trocknungstemperatur (°C)",
+            "last_dried_hours": "Letzte Trocknungsdauer (h)",
+            "encode_time": "Tag-Kodierungszeit",
+            "archived_at": "Archiviert am",
+            "created_at": "Erstellt am",
+            "updated_at": "Zuletzt geändert am",
+            "k_profiles": "Kalibrierungsprofile",
+            "suppliers": "Zugeordnete Lieferanten",
+        }
+
+        filament = {
+            label: spool[key]
+            for key, label in field_labels.items()
+            if key in spool
+        }
+        return {
+            **spool,
+            "spool_id": self._spool_id,
+            "filament": filament,
+            "attribute_labels_de": field_labels,
+        }
