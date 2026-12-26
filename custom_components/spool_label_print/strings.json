@@ -18,5 +18,16 @@
     "abort": {
       "already_configured": "This BamBuddy server is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Printer settings",
+        "description": "Choose the default NIIMBOT printer for label printing.",
+        "data": {
+          "printer_entity": "Default NIIMBOT printer"
+        }
+      }
+    }
   }
 }
