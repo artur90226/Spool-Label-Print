@@ -13,7 +13,8 @@
         "title": "NIIMBOT-Drucker auswählen",
         "description": "Wähle mindestens einen bereits in Home Assistant eingerichteten NIIMBOT-Drucker aus. Erst danach wird die Integration eingerichtet.",
         "data": {
-          "printer_entities": "Verfügbare NIIMBOT-Drucker"
+          "printer_entities": "Verfügbare NIIMBOT-Drucker",
+          "printer_entity": "Standarddrucker"
         }
       }
     },
@@ -50,7 +51,7 @@
         "description": "Drucker hinzufügen oder abwählen und den Standarddrucker festlegen. Die Auswahl wird für die Karte gespeichert.",
         "data": {
           "printer_entities": "Ausgewählte NIIMBOT-Drucker",
-          "default_printer": "Standarddrucker"
+          "printer_entity": "Standarddrucker"
         }
       }
     },
