@@ -30,6 +30,9 @@ The initial B1 preset uses BamBuddy's `box_40x30` label template at 203 dpi (320
 5. Close the dialog, search HACS for **Spool Label Print**, open it and select **Download**.
 6. Restart Home Assistant.
 7. Go to **Settings → Devices & services → Add integration**, search for **Spool Label Print**, and complete the setup with your BamBuddy base URL and API key.
+8. Select the NIIMBOT printer image entity, then select the matching Bluetooth connection binary sensor. The last-label image entity is optional. Matching entities on the same NIIMBOT device are suggested automatically.
+
+After setup, open the integration's options (gear icon) to change the BamBuddy server or reconfigure the printer and its connection/image entities.
 
 If HACS does not show the integration immediately, refresh the HACS page and search again.
 
@@ -49,6 +52,12 @@ After setup, the integration provides one sensor for every active spool returned
 - Archived or removed spools become unavailable.
 - No printer or AMS is required for inventory entities.
 - An additional dropdown entity lets you choose a spool by its readable name. Its `selected_spool_id` attribute contains the numeric ID of the current selection.
+
+## Dashboard card
+
+The bundled **Spool Label Print** card is registered automatically by the integration. It shows the BamBuddy spool inventory, a Bluetooth connection indicator and separate areas for the BamBuddy preview and the last label image reported by the configured NIIMBOT image entity. The print button is disabled while the configured connection entity is not `on`; preview remains available while the printer is offline.
+
+If you change the selected printer or its entities in the integration options, reload the dashboard page so the card loads the updated entity selections.
 
 ## Print a spool label
 
