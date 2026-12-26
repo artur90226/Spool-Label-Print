@@ -19,9 +19,9 @@ async def async_setup_entry(
     async_add_entities,
 ) -> None:
     """Create the label preview image entity."""
-    runtime = hass.setdefault if False else hass.data.setdefault(
-        f"{DOMAIN}_runtime", {}
-    ).setdefault(entry.entry_id, {"preview_image": None, "preview_entity": None})
+    runtime = hass.data.setdefault(f"{DOMAIN}_runtime", {}).setdefault(
+        entry.entry_id, {"preview_image": None, "preview_entity": None}
+    )
     entity = BamBuddyLabelPreviewImage(entry, runtime)
     runtime["preview_entity"] = entity
     async_add_entities([entity])
