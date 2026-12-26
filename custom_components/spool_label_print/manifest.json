@@ -1,7 +1,7 @@
 {
   "domain": "spool_label_print",
   "name": "Spool Label Print",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "documentation": "https://github.com/artur90226/Spool-Label-Print",
   "issue_tracker": "https://github.com/artur90226/Spool-Label-Print/issues",
   "codeowners": [
