@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BamBuddy verbinden",
+        "description": "BamBuddy-Serveradresse und API-Key eingeben. Die Verbindung wird geprüft, bevor die Druckerauswahl erscheint.",
+        "data": {
+          "base_url": "BamBuddy-Serveradresse",
+          "api_key": "API-Key"
+        }
+      },
+      "printers": {
+        "title": "NIIMBOT-Drucker auswählen",
+        "description": "Wähle die Drucker aus, die in Spool Label Print verfügbar sein sollen. Lege darunter fest, welcher Drucker standardmäßig vorausgewählt wird.",
+        "data": {
+          "printer_entities": "Verfügbare NIIMBOT-Drucker",
+          "printer_entity": "Standarddrucker"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
+      "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
+      "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
+      "no_printer": "Bitte mindestens einen NIIMBOT-Drucker auswählen.",
+      "invalid_default_printer": "Der Standarddrucker muss in der ausgewählten Druckerliste enthalten sein."
+    },
+    "abort": {
+      "already_configured": "Dieser BamBuddy-Server ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Spool Label Print konfigurieren",
+        "menu_options": {
+          "server": "BamBuddy-Server bearbeiten",
+          "printers": "NIIMBOT-Drucker verwalten"
+        },
+        "description": "Wähle aus, welche Einstellungen du ändern möchtest."
+      },
+      "server": {
+        "title": "BamBuddy-Server bearbeiten",
+        "description": "Serveradresse oder API-Key ändern. Die Verbindung wird vor dem Speichern geprüft.",
+        "data": {
+          "base_url": "BamBuddy-Serveradresse",
+          "api_key": "API-Key"
+        }
+      },
+      "printers": {
+        "title": "NIIMBOT-Drucker verwalten",
+        "description": "Hier kannst du Drucker hinzufügen oder entfernen und den Standarddrucker festlegen. Der Standarddrucker wird in der Druckkarte automatisch vorausgewählt.",
+        "data": {
+          "printer_entities": "Verfügbare NIIMBOT-Drucker",
+          "printer_entity": "Standarddrucker"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
+      "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
+      "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
+      "no_printer": "Bitte mindestens einen NIIMBOT-Drucker auswählen.",
+      "invalid_default_printer": "Der Standarddrucker muss in der ausgewählten Druckerliste enthalten sein."
+    }
+  }
+}
