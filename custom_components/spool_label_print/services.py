@@ -292,7 +292,7 @@ async def _get_selected_spool_id(hass: HomeAssistant) -> int:
         (
             entity.entity_id
             for entity in registry.entities.values()
-            if entity.platform == DOMAIN and entity.domain == "select"
+            if entity.platform == DOMAIN and entity.entity_id.startswith("select.")
             and entity.unique_id.endswith("_spool_selector")
         ),
         "select.bambuddy_spule",
