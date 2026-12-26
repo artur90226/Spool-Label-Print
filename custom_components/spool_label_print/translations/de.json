@@ -15,13 +15,22 @@
         "data": {
           "printer_entity": "NIIMBOT-Drucker"
         }
+      },
+      "printer_entities": {
+        "title": "NIIMBOT-Entities auswählen",
+        "description": "Wähle den Bluetooth-Verbindungsstatus und optional das Bild des zuletzt gedruckten Etiketts für den ausgewählten Drucker.",
+        "data": {
+          "printer_connection_entity": "Bluetooth-Verbindungsstatus",
+          "printer_image_entity": "Bild des letzten Etiketts"
+        }
       }
     },
     "error": {
       "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
       "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
       "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
-      "no_printer": "Bitte einen NIIMBOT-Drucker auswählen."
+      "no_printer": "Bitte einen NIIMBOT-Drucker auswählen.",
+      "no_connection_entity": "Bitte eine Entity für den Bluetooth-Verbindungsstatus auswählen."
     },
     "abort": {
       "already_configured": "Dieser BamBuddy-Server ist bereits eingerichtet."
@@ -33,7 +42,7 @@
         "title": "Spool Label Print konfigurieren",
         "menu_options": {
           "server": "BamBuddy-Server bearbeiten",
-          "printers": "NIIMBOT-Drucker verwalten"
+          "printers": "Drucker und Entities konfigurieren"
         },
         "description": "Wähle aus, welche Einstellungen du ändern möchtest."
       },
@@ -51,13 +60,22 @@
         "data": {
           "printer_entity": "NIIMBOT-Drucker"
         }
+      },
+      "printer_entities": {
+        "title": "NIIMBOT-Entities auswählen",
+        "description": "Wähle den Bluetooth-Verbindungsstatus und optional das Bild des zuletzt gedruckten Etiketts für den ausgewählten Drucker.",
+        "data": {
+          "printer_connection_entity": "Bluetooth-Verbindungsstatus",
+          "printer_image_entity": "Bild des letzten Etiketts"
+        }
       }
     },
     "error": {
       "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
       "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
       "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
-      "no_printer": "Bitte einen NIIMBOT-Drucker auswählen."
+      "no_printer": "Bitte einen NIIMBOT-Drucker auswählen.",
+      "no_connection_entity": "Bitte eine Entity für den Bluetooth-Verbindungsstatus auswählen."
     }
   }
 }
