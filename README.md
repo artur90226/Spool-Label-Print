@@ -41,12 +41,15 @@ Add **Spool Label Print** under **Settings → Devices & services → Add integr
 
 ## Spool inventory entities
 
-After setup, the integration provides:
+After setup, the integration provides one sensor for every active spool returned by BamBuddy's `GET /api/v1/inventory/spools` endpoint.
 
-- One sensor for every active spool returned by BamBuddy's `GET /api/v1/inventory/spools` endpoint. The sensor state is the numeric BamBuddy spool ID and its attributes contain the complete spool record.
-- A dropdown select entity named **BamBuddy Spule**. It lists active spools as `Brand Material Subtype Color (#ID)`. Select a spool to expose its full record as attributes on the dropdown entity, including a German-labelled `filament` view and the original API field names.
+- The sensor state is the numeric BamBuddy spool ID.
+- Each sensor exposes the complete spool record as attributes, including the original BamBuddy API fields and a German-labelled `filament` view.
+- Sensors refresh every five minutes. New spools appear after the next refresh.
+- Archived or removed spools become unavailable.
+- No printer or AMS is required for inventory entities.
 
-The dropdown and inventory sensors refresh every five minutes. New spools appear after the next refresh. Archived or removed spools disappear from the dropdown; their individual sensor entities become unavailable. No printer or AMS is required for inventory entities.
+There is no separate spool dropdown entity. All spool information is available directly on the corresponding individual sensor.
 
 ## Print a spool label
 
@@ -61,7 +64,7 @@ data:
   preview: true
 ```
 
-For spool selection, use exactly one of these methods: enter `spool_id` manually, or choose the individual `spool_entity` sensor for the desired spool. Each BamBuddy spool has its own sensor, whose state is its numeric spool ID. The action reads that state automatically. Do not use the separate **BamBuddy Spule** select entity here. Also select an entity belonging to your NIIMBOT printer. Start with `preview: true`: BamBuddy renders the PNG and hass-niimbot updates its last-label image entity without printing. After checking the preview, set `preview: false` to print.
+For spool selection, use exactly one of these methods: enter `spool_id` manually, or choose the individual `spool_entity` sensor for the desired spool. Each BamBuddy spool has its own sensor, whose state is its numeric spool ID. The action reads that state automatically. Also select an entity belonging to your NIIMBOT printer. Start with `preview: true`: BamBuddy renders the PNG and hass-niimbot updates its last-label image entity without printing. After checking the preview, set `preview: false` to print.
 
 The action uses BamBuddy's built-in `box_40x30` layout. It requests a single PNG through `POST /api/v1/inventory/labels` with `format: png` and `dpi: 203`.
 
