@@ -117,6 +117,7 @@ class BamBuddySpoolSensor(CoordinatorEntity[BamBuddySpoolCoordinator], SensorEnt
         parts = [
             str(spool.get("brand") or "").strip(),
             str(spool.get("material") or "").strip(),
+            str(spool.get("subtype") or "").strip(),
             str(spool.get("color_name") or "").strip(),
         ]
         description = " ".join(part for part in parts if part) or "BamBuddy Spool"
