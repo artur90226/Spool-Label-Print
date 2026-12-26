@@ -11,7 +11,7 @@
       },
       "printers": {
         "title": "NIIMBOT-Drucker auswählen",
-        "description": "Wähle mindestens einen bereits in Home Assistant eingerichteten NIIMBOT-Drucker aus. Erst danach wird die Integration eingerichtet.",
+        "description": "Wähle die Drucker aus, die in Spool Label Print verfügbar sein sollen. Lege darunter fest, welcher Drucker standardmäßig vorausgewählt wird.",
         "data": {
           "printer_entities": "Verfügbare NIIMBOT-Drucker",
           "printer_entity": "Standarddrucker"
@@ -36,7 +36,8 @@
         "menu_options": {
           "server": "BamBuddy-Server bearbeiten",
           "printers": "NIIMBOT-Drucker verwalten"
-        }
+        },
+        "description": "Wähle aus, welche Einstellungen du ändern möchtest."
       },
       "server": {
         "title": "BamBuddy-Server bearbeiten",
@@ -48,9 +49,9 @@
       },
       "printers": {
         "title": "NIIMBOT-Drucker verwalten",
-        "description": "Drucker hinzufügen oder abwählen und den Standarddrucker festlegen. Die Auswahl wird für die Karte gespeichert.",
+        "description": "Hier kannst du Drucker hinzufügen oder entfernen und den Standarddrucker festlegen. Der Standarddrucker wird in der Druckkarte automatisch vorausgewählt.",
         "data": {
-          "printer_entities": "Ausgewählte NIIMBOT-Drucker",
+          "printer_entities": "Verfügbare NIIMBOT-Drucker",
           "printer_entity": "Standarddrucker"
         }
       }
