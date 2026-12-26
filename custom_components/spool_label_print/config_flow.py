@@ -1,10 +1,11 @@
-"""Config flow and options for Spool Label Print."""
+"""Config flow and settings for Spool Label Print."""
 from __future__ import annotations
 
 import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -17,18 +18,44 @@ from .api import (
 from .const import (
     CONF_API_KEY,
     CONF_BASE_URL,
+    CONF_PRINTER_ENTITIES,
     CONF_PRINTER_ENTITY,
     DOMAIN,
 )
 
 
+def _printer_entities(hass):
+    """Return image entities supplied by hass-niimbot."""
+    registry = er.async_get(hass)
+    return sorted(
+        entity_id
+        for entity_id, entry in registry.entities.items()
+        if entry.platform == "niimbot" and entity_id.startswith("image.")
+    )
+
+
+def _printer_selector(hass, current):
+    """Build a multi-select containing configured NIIMBOT image entities."""
+    entities = _printer_entities(hass)
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=[
+                {"value": entity_id, "label": entity_id}
+                for entity_id in entities
+            ],
+            multiple=True,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle the integration setup."""
+    """Handle the two-step integration setup."""
 
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        """Set up BamBuddy."""
+        """Validate BamBuddy before asking for printers."""
         errors = {}
         if user_input is not None:
             try:
@@ -49,13 +76,11 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 else:
                     await self.async_set_unique_id(base_url.casefold())
                     self._abort_if_unique_id_configured()
-                    return self.async_create_entry(
-                        title=f"BamBuddy ({base_url.split('://', 1)[-1]})",
-                        data={
-                            CONF_BASE_URL: base_url,
-                            CONF_API_KEY: api_key,
-                        },
-                    )
+                    self._server_data = {
+                        CONF_BASE_URL: base_url,
+                        CONF_API_KEY: api_key,
+                    }
+                    return await self.async_step_printers()
 
         schema = vol.Schema(
             {
@@ -69,40 +94,121 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user", data_schema=schema, errors=errors
         )
 
+    async def async_step_printers(self, user_input=None):
+        """Require at least one existing NIIMBOT printer before setup completes."""
+        entities = _printer_entities(self.hass)
+        errors = {}
+        if user_input is not None:
+            selected = user_input.get(CONF_PRINTER_ENTITIES, [])
+            if not selected:
+                errors["base"] = "no_printer"
+            else:
+                return self.async_create_entry(
+                    title=f"BamBuddy ({self._server_data[CONF_BASE_URL].split('://', 1)[-1]})",
+                    data=self._server_data,
+                    options={
+                        CONF_PRINTER_ENTITIES: selected,
+                        CONF_PRINTER_ENTITY: selected[0],
+                    },
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_PRINTER_ENTITIES, default=[]): _printer_selector(
+                    self.hass, []
+                )
+            }
+        )
+        return self.async_show_form(
+            step_id="printers", data_schema=schema, errors=errors,
+            description_placeholders={"printer_count": str(len(entities))},
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        """Create the options flow."""
+        """Create the settings flow."""
         return SpoolLabelPrintOptionsFlow()
 
 
 class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
-    """Handle optional integration settings."""
+    """Manage BamBuddy connection and NIIMBOT printers."""
 
     async def async_step_init(self, user_input=None):
-        """Select the default NIIMBOT printer."""
-        if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
-
-        entities = sorted(
-            state.entity_id for state in self.hass.states.async_all("image")
+        """Show the settings menu."""
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["server", "printers"],
         )
+
+    async def async_step_server(self, user_input=None):
+        """Edit and validate the BamBuddy server connection."""
+        errors = {}
+        if user_input is not None:
+            try:
+                base_url = validate_base_url(user_input[CONF_BASE_URL])
+            except ValueError:
+                errors["base"] = "invalid_url"
+            else:
+                api_key = user_input.get(CONF_API_KEY, "").strip()
+                client = BamBuddyClient(
+                    base_url, api_key, async_get_clientsession(self.hass)
+                )
+                try:
+                    await client.get_spools()
+                except BamBuddyAuthError:
+                    errors["base"] = "invalid_auth"
+                except BamBuddyApiError:
+                    errors["base"] = "cannot_connect"
+                else:
+                    self.hass.config_entries.async_update_entry(
+                        self.config_entry,
+                        data={CONF_BASE_URL: base_url, CONF_API_KEY: api_key},
+                        title=f"BamBuddy ({base_url.split('://', 1)[-1]})",
+                    )
+                    return self.async_create_entry(title="", data=dict(self.config_entry.options))
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_BASE_URL,
+                    default=self.config_entry.data[CONF_BASE_URL],
+                ): str,
+                vol.Optional(
+                    CONF_API_KEY,
+                    default=self.config_entry.data.get(CONF_API_KEY, ""),
+                ): str,
+            }
+        )
+        return self.async_show_form(
+            step_id="server", data_schema=schema, errors=errors
+        )
+
+    async def async_step_printers(self, user_input=None):
+        """Add, remove or change the allowed NIIMBOT printers."""
+        current = self.config_entry.options.get(
+            CONF_PRINTER_ENTITIES,
+            [self.config_entry.options.get(CONF_PRINTER_ENTITY)]
+            if self.config_entry.options.get(CONF_PRINTER_ENTITY)
+            else [],
+        )
+        if user_input is not None:
+            selected = user_input.get(CONF_PRINTER_ENTITIES, [])
+            return self.async_create_entry(
+                title="",
+                data={
+                    CONF_PRINTER_ENTITIES: selected,
+                    CONF_PRINTER_ENTITY: selected[0] if selected else "",
+                },
+            )
+
         schema = vol.Schema(
             {
                 vol.Optional(
-                    CONF_PRINTER_ENTITY,
-                    default=self.config_entry.options.get(
-                        CONF_PRINTER_ENTITY, ""
-                    ),
-                ): selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=[
-                            {"value": entity_id, "label": entity_id}
-                            for entity_id in entities
-                        ],
-                        mode=selector.SelectSelectorMode.DROPDOWN,
-                    )
-                )
+                    CONF_PRINTER_ENTITIES, default=current
+                ): _printer_selector(self.hass, current)
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(
+            step_id="printers", data_schema=schema
+        )
