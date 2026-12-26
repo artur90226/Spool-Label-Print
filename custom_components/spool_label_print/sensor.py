@@ -9,7 +9,6 @@ from typing import Any
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -103,7 +102,6 @@ class BamBuddySpoolSensor(CoordinatorEntity[BamBuddySpoolCoordinator], SensorEnt
         self._entry = entry
         self._spool_id = spool_id
         self._attr_unique_id = f"{entry.entry_id}_spool_{spool_id}"
-        self._attr_name = f"BamBuddy Spool {spool_id}"
         self._attr_suggested_object_id = f"bambuddy_spool_{spool_id}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -111,6 +109,18 @@ class BamBuddySpoolSensor(CoordinatorEntity[BamBuddySpoolCoordinator], SensorEnt
             manufacturer="BamBuddy",
             configuration_url=entry.data.get("base_url"),
         )
+
+    @property
+    def name(self) -> str:
+        """Build a readable name from manufacturer, material, color and ID."""
+        spool = self.coordinator.data.get(self._spool_id, {})
+        parts = [
+            str(spool.get("brand") or "").strip(),
+            str(spool.get("material") or "").strip(),
+            str(spool.get("color_name") or "").strip(),
+        ]
+        description = " ".join(part for part in parts if part) or "BamBuddy Spool"
+        return f"{description} (#{self._spool_id})"
 
     @property
     def available(self) -> bool:
@@ -126,15 +136,12 @@ class BamBuddySpoolSensor(CoordinatorEntity[BamBuddySpoolCoordinator], SensorEnt
         """Expose every BamBuddy field plus a German, clearly labelled view."""
         spool = dict(self.coordinator.data.get(self._spool_id, {}))
 
-        # Keep the original API keys at the top level for templates and
-        # automations. The nested "filament" view makes the meaning of each
-        # value clear in the Home Assistant entity dialog.
         field_labels = {
             "id": "Spulen-ID",
             "material": "Material",
             "subtype": "Material-Untertyp",
-            "brand": "Marke",
-            "color_name": "Farbname",
+            "brand": "Hersteller",
+            "color_name": "Farbe",
             "rgba": "Farbe (RGBA)",
             "extra_colors": "Zusätzliche Farben",
             "effect_type": "Materialeffekt",
