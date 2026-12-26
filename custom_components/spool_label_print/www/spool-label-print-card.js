@@ -9,6 +9,7 @@ class SpoolLabelPrintCard extends HTMLElement {
       this.data = await this.request("get_data");
       this.printer = this.config.printer || this.data.default_printer || this.data.printers[0]?.entity_id || "";
       this.printerName = this.data.printers.find(p => p.entity_id === this.printer)?.name || this.printer;
+      this.connectionEntity = this.data.printer_connection_entity || "";
       this.status = "";
     } catch (e) { this.status = e.message || "Fehler beim Laden"; }
     this.render();
@@ -23,15 +24,16 @@ class SpoolLabelPrintCard extends HTMLElement {
     } catch(e) { this.status = e.message || "Vorschau fehlgeschlagen"; }
     this.render();
   }
+  isPrinterOnline() {
+    const state = this.connectionEntity ? this._hass?.states?.[this.connectionEntity]?.state : null;
+    return state === "on";
+  }
   async print() {
-    if (!this.spool || !this.printer) return;
+    if (!this.spool || !this.printer || !this.isPrinterOnline()) return;
     this.status = "Druckauftrag wird übergeben …"; this.render();
     try {
-      await this.request("print", {entry_id:this.data.entry_id, spool_id:Number(this.spool), printer_entity:this.printer});
-      const lastLabel = this._hass.states["image.niimbot_b1_last_label_made"];
-      if (lastLabel?.attributes?.entity_picture) {
-        this.image = lastLabel.attributes.entity_picture;
-      }
+      const result = await this.request("print", {entry_id:this.data.entry_id, spool_id:Number(this.spool), printer_entity:this.printer});
+      if (result?.image) this.image = result.image;
       this.status = "Druckauftrag übergeben.";
     } catch(e) { this.status = e.message || "Drucken fehlgeschlagen"; }
     this.render();
@@ -44,13 +46,15 @@ class SpoolLabelPrintCard extends HTMLElement {
       return;
     }
     const opts = this.data.spools.map(s=>'<option value="'+s.id+'">'+this.esc(s.label||"Filament")+' (#'+s.id+')</option>').join("");
-    this.innerHTML = '<ha-card header="Spool Label Print"><div class="content"><label>Filament</label><select id="spool"><option value="">Filament auswählen</option>'+opts+'</select><div class="printer">Drucker: '+this.esc(this.printerName||this.printer||"Nicht verfügbar")+'</div><div class="actions"><mwc-button id="preview" raised>Vorschau</mwc-button><mwc-button id="print" raised>Drucken</mwc-button></div>'+(this.image?'<div class="preview"><img src="'+this.esc(this.image)+'" alt="Etikettvorschau"></div>':'')+'<p class="status">'+this.esc(this.status||"")+'</p></div></ha-card>';
+    const online = this.isPrinterOnline();
+    const connectionText = online ? "Drucker verbunden" : "Drucker offline – Drucken nicht verfügbar";
+    this.innerHTML = '<ha-card header="Spool Label Print"><div class="content"><label>Filament</label><select id="spool"><option value="">Filament auswählen</option>'+opts+'</select><div class="connection '+(online?'online':'offline')+'"><span class="dot"></span>'+this.esc(connectionText)+'</div><div class="printer">Drucker: '+this.esc(this.printerName||this.printer||"Nicht verfügbar")+'</div><div class="actions"><mwc-button id="preview" raised>Vorschau</mwc-button><mwc-button id="print" raised '+(online?'':'disabled')+'>Drucken</mwc-button></div>'+(this.image?'<div class="preview"><img src="'+this.esc(this.image)+'" alt="Etikettvorschau"></div>':'')+'<p class="status">'+this.esc(this.status||"")+'</p></div></ha-card>';
     this.querySelector("#spool").value=this.spool||"";
     this.querySelector("#spool").addEventListener("change",e=>{this.spool=e.target.value;this.image="";});
     this.querySelector("#preview").addEventListener("click",()=>this.createPreview());
     this.querySelector("#print").addEventListener("click",()=>this.print());
     const style=document.createElement("style");
-    style.textContent='.content{padding:16px}label{display:block;font-weight:600;margin:8px 0 5px}.printer{color:var(--secondary-text-color);font-size:0.9em;margin-top:12px}select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}.actions{display:flex;gap:8px;margin:16px 0}.preview{text-align:center;background:var(--secondary-background-color);padding:12px;border-radius:8px}.preview img{max-width:100%;height:auto}.status{color:var(--secondary-text-color)}';
+    style.textContent='.content{padding:18px}label{display:block;font-weight:600;margin:8px 0 7px}.printer{color:var(--secondary-text-color);font-size:0.9em;margin-top:8px}.connection{display:flex;align-items:center;gap:9px;margin-top:16px;padding:10px 12px;border-radius:10px;font-weight:600;font-size:0.92em}.connection .dot{width:9px;height:9px;border-radius:50%;flex:none}.connection.online{background:rgba(46,125,50,.12);color:var(--success-color)}.connection.online .dot{background:var(--success-color)}.connection.offline{background:rgba(198,40,40,.10);color:var(--error-color)}.connection.offline .dot{background:var(--error-color)}select{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--divider-color);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}.actions{display:flex;gap:14px;margin:20px 0 16px}.actions mwc-button{flex:1;min-height:48px;--mdc-typography-button-font-size:14px}.actions mwc-button:not([disabled]){box-shadow:0 2px 5px rgba(0,0,0,.18);border-radius:10px}.preview{text-align:center;background:var(--secondary-background-color);padding:12px;border-radius:10px}.preview img{max-width:100%;height:auto}.status{color:var(--secondary-text-color)}';
     this.querySelector(".content").append(style);
   }
   esc(v) { return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
