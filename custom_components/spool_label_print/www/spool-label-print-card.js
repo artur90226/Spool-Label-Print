@@ -1,0 +1,44 @@
+class SpoolLabelPrintCard extends HTMLElement {
+  setConfig(config) { this.config = config || {}; }
+  set hass(hass) { this._hass = hass; if (!this._loaded) { this._loaded = true; this.load(); } }
+  async request(command, data = {}) { return this._hass.callWS({type: "spool_label_print/" + command, ...data}); }
+  async load() {
+    this.status = "Lade BamBuddy-Lager …"; this.render();
+    try { this.data = await this.request("get_data"); this.printer = this.config.printer || this.data.default_printer || this.data.printers[0]?.entity_id || ""; this.status = ""; }
+    catch (e) { this.status = e.message || "Fehler beim Laden"; }
+    this.render();
+  }
+  async preview() {
+    if (!this.spool) return;
+    this.status = "Erstelle Vorschau …"; this.render();
+    try { const r = await this.request("preview", {entry_id:this.data.entry_id, spool_id:Number(this.spool)}); this.image = r.image; this.status = ""; }
+    catch(e) { this.status = e.message || "Vorschau fehlgeschlagen"; }
+    this.render();
+  }
+  async print() {
+    if (!this.spool || !this.printer) return;
+    this.status = "Druckauftrag wird übergeben …"; this.render();
+    try { await this.request("print", {entry_id:this.data.entry_id, spool_id:Number(this.spool), printer_entity:this.printer}); this.status = "Druckauftrag übergeben."; }
+    catch(e) { this.status = e.message || "Drucken fehlgeschlagen"; }
+    this.render();
+  }
+  render() {
+    if (!this._hass || !this.isConnected) return;
+    if (!this.data) { this.innerHTML = '<ha-card header="Spool Label Print"><div class="content">'+this.esc(this.status||"Initialisiere …")+' <mwc-button id="reload">Neu laden</mwc-button></div></ha-card>'; this.querySelector("#reload")?.addEventListener("click",()=>this.load()); return; }
+    const opts = this.data.spools.map(s=>'<option value="'+s.id+'">'+this.esc(s.label||"Filament")+' (#'+s.id+')</option>').join("");
+    const printers = this.data.printers.map(p=>'<option value="'+this.esc(p.entity_id)+'" '+(p.entity_id===this.printer?'selected':'')+'>'+this.esc(p.name)+'</option>').join("");
+    this.innerHTML = '<ha-card header="Spool Label Print"><div class="content"><label>Filament</label><select id="spool"><option value="">Filament auswählen</option>'+opts+'</select><label>Drucker</label><select id="printer">'+printers+'</select><div class="actions"><mwc-button id="preview" raised>Vorschau</mwc-button><mwc-button id="print" raised>Drucken</mwc-button></div>'+(this.image?'<div class="preview"><img src="'+this.image+'" alt="Etikettvorschau"></div>':'')+'<p class="status">'+this.esc(this.status||"")+'</p></div></ha-card>';
+    this.querySelector("#spool").value=this.spool||"";
+    this.querySelector("#spool").addEventListener("change",e=>{this.spool=e.target.value;this.image="";});
+    this.querySelector("#printer").value=this.printer||"";
+    this.querySelector("#printer").addEventListener("change",e=>this.printer=e.target.value);
+    this.querySelector("#preview").addEventListener("click",()=>this.preview());
+    this.querySelector("#print").addEventListener("click",()=>this.print());
+    const style=document.createElement("style"); style.textContent='.content{padding:16px}label{display:block;font-weight:600;margin:8px 0 5px}select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}.actions{display:flex;gap:8px;margin:16px 0}.preview{text-align:center;background:var(--secondary-background-color);padding:12px;border-radius:8px}.preview img{max-width:100%;height:auto}.status{color:var(--secondary-text-color)}'; this.querySelector(".content").append(style);
+  }
+  esc(v) { return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  getCardSize(){return 5;}
+}
+customElements.define("spool-label-print-card",SpoolLabelPrintCard);
+window.customCards=window.customCards||[];
+window.customCards.push({type:"spool-label-print-card",name:"Spool Label Print",description:"BamBuddy Filamentetiketten vorschauen und drucken."});
