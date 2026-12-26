@@ -18,3 +18,10 @@ jobs:
         run: python -m pip install -e ".[test]"
       - name: Run tests
         run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check dashboard card syntax
+        run: node --check custom_components/spool_label_print/www/spool-label-print-card.js
+      - name: Test dashboard card selection and preview
+        run: node tests/test_card.mjs

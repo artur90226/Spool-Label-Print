@@ -99,7 +99,7 @@ def async_register_websocket(hass):
     @websocket_api.websocket_command({
         vol.Required("type"): f"{DOMAIN}/preview",
         vol.Required("entry_id"): str,
-        vol.Required("spool_id"): vol.Coerce(int),
+        vol.Required("spool_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
     })
     @websocket_api.async_response
     async def preview(hass, connection, msg):
@@ -118,7 +118,7 @@ def async_register_websocket(hass):
     @websocket_api.websocket_command({
         vol.Required("type"): f"{DOMAIN}/print",
         vol.Required("entry_id"): str,
-        vol.Required("spool_id"): vol.Coerce(int),
+        vol.Required("spool_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
         vol.Optional("printer_entity"): str,
         vol.Optional("copies", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=99)),
     })
@@ -144,6 +144,14 @@ def async_register_websocket(hass):
             return
         if not printer or printer not in allowed:
             connection.send_error(msg["id"], "no_printer", "Choose one of the configured NIIMBOT printers")
+            return
+        connection_entity = (
+            entry.options.get(CONF_PRINTER_CONNECTION_ENTITY)
+            or entry.data.get(CONF_PRINTER_CONNECTION_ENTITY)
+        )
+        connection_state = hass.states.get(connection_entity) if connection_entity else None
+        if connection_state is None or connection_state.state != "on":
+            connection.send_error(msg["id"], "printer_offline", "The NIIMBOT printer is not connected")
             return
         try:
             png = await client.render_spool_label(msg["spool_id"])

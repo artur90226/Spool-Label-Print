@@ -19,6 +19,7 @@ class SpoolLabelPrintCard extends HTMLElement {
     const next = this.relevantStateSignature();
     if (this.isConnected && next !== previous) {
       this._relevantStateSignature = next;
+      this.syncSpoolSelection();
       this.render();
     }
   }
@@ -54,20 +55,52 @@ class SpoolLabelPrintCard extends HTMLElement {
   get spoolSelectState() {
     return this._hass?.states?.[SPOOL_SELECT_ENTITY] || null;
   }
-  get selectedSpoolId() {
+  spoolIdFromOption(option) {
+    const match = String(option ?? "").match(/\(#(\d+)\)\s*$/);
+    if (!match) return null;
+    const spoolId = Number(match[1]);
+    return Number.isSafeInteger(spoolId) && spoolId > 0 ? spoolId : null;
+  }
+  syncSpoolSelection() {
     const select = this.spoolSelectState;
     const value = select?.attributes?.selected_spool_id;
-    const parsed = Number(value);
-    if (Number.isInteger(parsed) && parsed > 0) return parsed;
+    const attributeId = (typeof value === "number" ||
+      (typeof value === "string" && /^\d+$/.test(value)))
+      ? Number(value)
+      : null;
+    this._selectedSpoolId = Number.isSafeInteger(attributeId) && attributeId > 0
+      ? attributeId
+      : this.spoolIdFromOption(select?.state);
+    this._selectedSpoolOption = select?.state || "";
+  }
+  get selectedSpoolId() {
+    const localId = this._selectedSpoolId;
+    if (Number.isSafeInteger(localId) && localId > 0) return localId;
 
-    // Fall back to the unique spool ID embedded in the selected option label.
-    // This also handles HA states where custom attributes have not refreshed yet.
-    const match = String(select?.state || "").match(/\\(#(\\d+)\\)\\s*$/);
-    if (!match) return null;
-    const stateId = Number(match[1]);
-    return Number.isInteger(stateId) && stateId > 0 ? stateId : null;
+    const select = this.spoolSelectState;
+    const value = select?.attributes?.selected_spool_id;
+    const attributeId = (typeof value === "number" ||
+      (typeof value === "string" && /^\d+$/.test(value)))
+      ? Number(value)
+      : null;
+    if (Number.isSafeInteger(attributeId) && attributeId > 0) return attributeId;
+
+    return this.spoolIdFromOption(select?.state);
   }
   async selectSpool(option) {
+    const spoolId = this.spoolIdFromOption(option);
+    if (!spoolId) {
+      this._selectedSpoolId = null;
+      this._selectedSpoolOption = option;
+      this.status = "Keine gültige Spule ausgewählt.";
+      this.render();
+      return;
+    }
+
+    // Keep the user's choice available while Home Assistant propagates the
+    // select entity state update to this card.
+    this._selectedSpoolId = spoolId;
+    this._selectedSpoolOption = option;
     this.image = "";
     this.status = "Filament wird ausgewählt …";
     this.render();
@@ -77,7 +110,9 @@ class SpoolLabelPrintCard extends HTMLElement {
         option,
       });
       this.status = "";
+      this.render();
     } catch (e) {
+      this.syncSpoolSelection();
       this.status = e.message || "Filament konnte nicht ausgewählt werden";
       this.render();
     }
@@ -134,7 +169,7 @@ class SpoolLabelPrintCard extends HTMLElement {
 
     const spoolSelect = this.spoolSelectState;
     const spoolOptions = spoolSelect?.attributes?.options || [];
-    const selectedOption = spoolSelect?.state || "";
+    const selectedOption = this._selectedSpoolOption || spoolSelect?.state || "";
     const selectedSpoolId = this.selectedSpoolId;
     const online = this.isPrinterOnline();
     const connectionText = online ? "Bluetooth verbunden" : "Bluetooth nicht verbunden";
