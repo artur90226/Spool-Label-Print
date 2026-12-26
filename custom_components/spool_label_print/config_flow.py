@@ -105,8 +105,8 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 return self.async_create_entry(
                     title=f"BamBuddy ({self._server_data[CONF_BASE_URL].split('://', 1)[-1]})",
-                    data=self._server_data,
-                    options={
+                    data={
+                        **self._server_data,
                         CONF_PRINTER_ENTITIES: selected,
                         CONF_PRINTER_ENTITY: selected[0],
                     },
@@ -163,10 +163,19 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
                 else:
                     self.hass.config_entries.async_update_entry(
                         self.config_entry,
-                        data={CONF_BASE_URL: base_url, CONF_API_KEY: api_key},
+                        data={
+                            **self.config_entry.data,
+                            CONF_BASE_URL: base_url,
+                            CONF_API_KEY: api_key,
+                        },
                         title=f"BamBuddy ({base_url.split('://', 1)[-1]})",
                     )
-                    return self.async_create_entry(title="", data=dict(self.config_entry.options))
+                    await self.hass.config_entries.async_reload(
+                        self.config_entry.entry_id
+                    )
+                    return self.async_create_entry(
+                        title="", data=dict(self.config_entry.options)
+                    )
 
         schema = vol.Schema(
             {
@@ -188,9 +197,11 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
         """Add, remove or change the allowed NIIMBOT printers."""
         current = self.config_entry.options.get(
             CONF_PRINTER_ENTITIES,
-            [self.config_entry.options.get(CONF_PRINTER_ENTITY)]
-            if self.config_entry.options.get(CONF_PRINTER_ENTITY)
-            else [],
+            self.config_entry.data.get(
+                CONF_PRINTER_ENTITIES,
+                [self.config_entry.data.get(CONF_PRINTER_ENTITY)]
+                if self.config_entry.data.get(CONF_PRINTER_ENTITY) else [],
+            ),
         )
         if user_input is not None:
             selected = user_input.get(CONF_PRINTER_ENTITIES, [])
