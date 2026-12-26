@@ -38,11 +38,12 @@ _COMMON_PRINT_FIELDS = {
 }
 
 def _validate_spool_source(data: dict) -> dict:
-    """Require exactly one spool source: a manual ID or an individual spool sensor."""
-    has_id = "spool_id" in data
-    has_entity = "spool_entity" in data
-    if has_id == has_entity:
-        raise vol.Invalid("Provide either spool_id or spool_entity, but not both.")
+    """Require exactly one source: ID, individual sensor, or dropdown entity."""
+    sources = ("spool_id", "spool_entity", "spool_select_entity")
+    if sum(source in data for source in sources) != 1:
+        raise vol.Invalid(
+            "Provide exactly one of spool_id, spool_entity, or spool_select_entity."
+        )
     return data
 
 
@@ -51,6 +52,7 @@ PRINT_SPOOL_SCHEMA = vol.All(
         {
             vol.Optional("spool_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
             vol.Optional("spool_entity"): str,
+            vol.Optional("spool_select_entity"): str,
             **_COMMON_PRINT_FIELDS,
             vol.Optional("bambuddy_entry_id"): str,
         }
@@ -209,7 +211,7 @@ async def _send_png_to_niimbot(
 async def _async_print_spool_label(hass: HomeAssistant, call: ServiceCall) -> None:
     if "spool_id" in call.data:
         spool_id = call.data["spool_id"]
-    else:
+    elif "spool_entity" in call.data:
         spool_entity_id = call.data["spool_entity"]
         if not spool_entity_id.startswith("sensor."):
             raise ServiceValidationError("spool_entity must be a BamBuddy spool sensor.")
@@ -226,6 +228,23 @@ async def _async_print_spool_label(hass: HomeAssistant, call: ServiceCall) -> No
             ) from err
         if spool_id < 1:
             raise ServiceValidationError("The selected BamBuddy spool ID must be positive.")
+    else:
+        select_entity_id = call.data["spool_select_entity"]
+        if not select_entity_id.startswith("select."):
+            raise ServiceValidationError(
+                "spool_select_entity must be a BamBuddy spool dropdown entity."
+            )
+        select_state = hass.states.get(select_entity_id)
+        if select_state is None or select_state.state in ("unknown", "unavailable"):
+            raise HomeAssistantError(
+                f"The selected BamBuddy dropdown {select_entity_id} is unavailable."
+            )
+        selected_id = select_state.attributes.get("selected_spool_id")
+        if isinstance(selected_id, bool) or not isinstance(selected_id, int) or selected_id < 1:
+            raise ServiceValidationError(
+                "Choose a spool in the BamBuddy dropdown before printing."
+            )
+        spool_id = selected_id
 
     client = _get_bambuddy_client(
         hass,
