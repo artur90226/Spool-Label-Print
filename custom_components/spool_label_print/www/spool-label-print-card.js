@@ -55,9 +55,17 @@ class SpoolLabelPrintCard extends HTMLElement {
     return this._hass?.states?.[SPOOL_SELECT_ENTITY] || null;
   }
   get selectedSpoolId() {
-    const value = this.spoolSelectState?.attributes?.selected_spool_id;
+    const select = this.spoolSelectState;
+    const value = select?.attributes?.selected_spool_id;
     const parsed = Number(value);
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+    if (Number.isInteger(parsed) && parsed > 0) return parsed;
+
+    // Fall back to the unique spool ID embedded in the selected option label.
+    // This also handles HA states where custom attributes have not refreshed yet.
+    const match = String(select?.state || "").match(/\\(#(\\d+)\\)\\s*$/);
+    if (!match) return null;
+    const stateId = Number(match[1]);
+    return Number.isInteger(stateId) && stateId > 0 ? stateId : null;
   }
   async selectSpool(option) {
     this.image = "";
