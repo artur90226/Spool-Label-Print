@@ -30,9 +30,14 @@ The initial B1 preset uses BamBuddy's `box_40x30` label template at 203 dpi (320
 5. Close the dialog, search HACS for **Spool Label Print**, open it and select **Download**.
 6. Restart Home Assistant.
 7. Go to **Settings → Devices & services → Add integration**, search for **Spool Label Print**, and complete the setup with your BamBuddy base URL and API key.
-8. Select the NIIMBOT printer image entity, then select the matching Bluetooth connection binary sensor. The last-label image entity is optional. Matching entities on the same NIIMBOT device are suggested automatically.
+8. In the NIIMBOT selection step, choose the printer's `image.*` entity provided by `hass-niimbot`. This is the target used by the print service; it is not a separate physical-printer device selector.
+9. In the following step, choose the Bluetooth connection `binary_sensor.*` for that same NIIMBOT device. This entity is required. The last-label image `image.*` entity is optional and supplies the image shown in the card's **Zuletzt gedrucktes Etikett** area. If the printer's image entity is also its last-label image entity, select that same entity here. Matching entities belonging to the selected NIIMBOT device are suggested automatically.
 
-After setup, open the integration's options (gear icon) to change the BamBuddy server or reconfigure the printer and its connection/image entities.
+### Configure or change the entities later
+
+Open **Settings → Devices & services → Spool Label Print → Configure** (gear icon), choose **Drucker und Entities konfigurieren**, and confirm the printer image entity. The next step lets you change the Bluetooth connection entity and the optional last-label image entity. The options flow keeps the current selections when the same printer is retained and suggests matching entities when you choose a different printer.
+
+The BamBuddy server URL and API key can be changed separately through **BamBuddy-Server bearbeiten**. After changing integration options, reload the dashboard page so the card fetches the updated settings.
 
 If HACS does not show the integration immediately, refresh the HACS page and search again.
 
@@ -55,7 +60,22 @@ After setup, the integration provides one sensor for every active spool returned
 
 ## Dashboard card
 
-The bundled **Spool Label Print** card is registered automatically by the integration. It shows the BamBuddy spool inventory, a Bluetooth connection indicator and separate areas for the BamBuddy preview and the last label image reported by the configured NIIMBOT image entity. The print button is disabled while the configured connection entity is not `on`; preview remains available while the printer is offline.
+The bundled **Spool Label Print** Lovelace card is registered automatically by the integration; no separate resource URL or manual card installation is needed. Add a **Manual card** to a dashboard and use:
+
+```yaml
+type: custom:spool-label-print-card
+```
+
+The card contains:
+
+- **Filament** — dropdown populated from the BamBuddy inventory.
+- **Bluetooth status** — green Bluetooth icon and “Bluetooth verbunden” when the configured connection binary sensor is `on`; grey crossed-out icon and “Bluetooth nicht verbunden” for any other state, including `off` or `unavailable`.
+- **Vorschau** — asks BamBuddy to render the selected spool label. Preview remains available while the printer is offline.
+- **Drucken** — sends the rendered label to the configured NIIMBOT image entity. The button is disabled unless the Bluetooth connection entity is `on`.
+- **Aktuelle Vorschau** — shows the PNG returned by BamBuddy after previewing or printing.
+- **Zuletzt gedrucktes Etikett** — shows the image from the configured last-label image entity. If that entity is configured but has no `entity_picture`, the card shows an empty dashed placeholder instead.
+
+The card intentionally does not display internal Home Assistant entity IDs as a printer name. The selected NIIMBOT image entity remains a configuration value, not user-facing card text.
 
 If you change the selected printer or its entities in the integration options, reload the dashboard page so the card loads the updated entity selections.
 
