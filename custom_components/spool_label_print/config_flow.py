@@ -26,49 +26,24 @@ from .const import (
 )
 
 
-def _printer_entities(hass):
-    """Return image entities supplied by hass-niimbot."""
+def _niimbot_entities(hass, domain):
+    """Return NIIMBOT entities for a domain."""
     registry = er.async_get(hass)
     return sorted(
         entity_id
         for entity_id, entry in registry.entities.items()
-        if entry.platform == "niimbot" and entity_id.startswith("image.")
+        if entry.platform == "niimbot" and entity_id.startswith(f"{domain}.")
     )
 
 
-def _printer_selector(hass):
-    """Build a single-select containing configured NIIMBOT printer entities."""
-    return selector.SelectSelector(
-        selector.SelectSelectorConfig(
-            options=[
-                {"value": entity_id, "label": entity_id}
-                for entity_id in _printer_entities(hass)
-            ],
-            mode=selector.SelectSelectorMode.DROPDOWN,
-        )
-    )
-
-
-def _related_entities(hass, printer_entity, domain):
-    """Find NIIMBOT entities on the selected printer device."""
-    registry = er.async_get(hass)
-    printer = registry.async_get(printer_entity) if printer_entity else None
-    if not printer or not printer.device_id:
-        return []
-    return sorted(
-        entity.entity_id
-        for entity in registry.entities.values()
-        if entity.device_id == printer.device_id
-        and entity.platform == "niimbot"
-        and entity.entity_id.startswith(f"{domain}.")
-    )
-
-
-def _related_selector(hass, printer_entity, domain, optional=False):
-    """Build a selector limited to entities belonging to the selected printer."""
-    entities = _related_entities(hass, printer_entity, domain)
-    options = ([{"value": "", "label": "Keine Auswahl"}] if optional else [])
-    options.extend({"value": entity_id, "label": entity_id} for entity_id in entities)
+def _entity_selector(hass, domain, optional=False):
+    """Build a selector containing NIIMBOT entities for a domain."""
+    options = [
+        {"value": entity_id, "label": entity_id}
+        for entity_id in _niimbot_entities(hass, domain)
+    ]
+    if optional:
+        options.insert(0, {"value": "", "label": "Keine Auswahl"})
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
             options=options,
@@ -78,21 +53,52 @@ def _related_selector(hass, printer_entity, domain, optional=False):
 
 
 def _suggested_entity(hass, printer_entity, domain, suffixes):
-    """Suggest a matching entity on the selected NIIMBOT device."""
-    entities = _related_entities(hass, printer_entity, domain)
+    """Suggest a matching entity belonging to the selected printer device."""
+    registry = er.async_get(hass)
+    printer = registry.async_get(printer_entity) if printer_entity else None
+    if not printer or not printer.device_id:
+        return ""
+    entities = sorted(
+        entity.entity_id
+        for entity in registry.entities.values()
+        if entity.device_id == printer.device_id
+        and entity.platform == "niimbot"
+        and entity.entity_id.startswith(f"{domain}.")
+    )
     return next(
         (entity_id for suffix in suffixes for entity_id in entities if entity_id.endswith(suffix)),
         entities[0] if entities else "",
     )
 
 
+def _printer_schema(hass, defaults=None):
+    """Build the complete printer configuration on one form."""
+    defaults = defaults or {}
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_PRINTER_ENTITY,
+                default=defaults.get(CONF_PRINTER_ENTITY) or None,
+            ): _entity_selector(hass, "image"),
+            vol.Required(
+                CONF_PRINTER_CONNECTION_ENTITY,
+                default=defaults.get(CONF_PRINTER_CONNECTION_ENTITY) or None,
+            ): _entity_selector(hass, "binary_sensor"),
+            vol.Optional(
+                CONF_PRINTER_IMAGE_ENTITY,
+                default=defaults.get(CONF_PRINTER_IMAGE_ENTITY, ""),
+            ): _entity_selector(hass, "image", optional=True),
+        }
+    )
+
+
 class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle the two-step integration setup."""
+    """Handle integration setup."""
 
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        """Validate BamBuddy before asking for printer entities."""
+        """Validate BamBuddy, then configure all NIIMBOT entities together."""
         errors = {}
         if user_input is not None:
             try:
@@ -132,57 +138,43 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_printers(self, user_input=None):
-        """Select the NIIMBOT printer before its related entities."""
-        if user_input is not None:
-            self._selected_printer = user_input.get(CONF_PRINTER_ENTITY)
-            if self._selected_printer:
-                return await self.async_step_printer_entities()
-        schema = vol.Schema(
-            {vol.Required(CONF_PRINTER_ENTITY): _printer_selector(self.hass)}
-        )
-        return self.async_show_form(step_id="printers", data_schema=schema)
-
-    async def async_step_printer_entities(self, user_input=None):
-        """Select the connection and last-label image entities."""
+        """Select printer, connection status and last-label image on one form."""
         errors = {}
         if user_input is not None:
+            printer = user_input.get(CONF_PRINTER_ENTITY)
             connection = user_input.get(CONF_PRINTER_CONNECTION_ENTITY)
             image = user_input.get(CONF_PRINTER_IMAGE_ENTITY, "")
-            if not connection:
+            if not printer:
+                errors["base"] = "no_printer"
+            elif not connection:
                 errors["base"] = "no_connection_entity"
             else:
                 return self.async_create_entry(
                     title=f"BamBuddy ({self._server_data[CONF_BASE_URL].split('://', 1)[-1]})",
                     data={
                         **self._server_data,
-                        CONF_PRINTER_ENTITY: self._selected_printer,
-                        CONF_PRINTER_ENTITIES: [self._selected_printer],
+                        CONF_PRINTER_ENTITY: printer,
+                        CONF_PRINTER_ENTITIES: [printer],
                         CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
                     },
                 )
 
-        suggested_connection = _suggested_entity(
-            self.hass, self._selected_printer, "binary_sensor",
-            ("_connection", "_konnektivitat")
-        )
-        suggested_image = _suggested_entity(
-            self.hass, self._selected_printer, "image", ("_last_label_made",)
-        )
-        schema = vol.Schema(
-            {
-                vol.Required(
-                    CONF_PRINTER_CONNECTION_ENTITY, default=suggested_connection
-                ): _related_selector(self.hass, self._selected_printer, "binary_sensor"),
-                vol.Optional(
-                    CONF_PRINTER_IMAGE_ENTITY, default=suggested_image
-                ): _related_selector(
-                    self.hass, self._selected_printer, "image", optional=True
-                ),
-            }
-        )
+        defaults = {}
+        if _niimbot_entities(self.hass, "image"):
+            printer = _niimbot_entities(self.hass, "image")[0]
+            defaults[CONF_PRINTER_ENTITY] = printer
+            defaults[CONF_PRINTER_CONNECTION_ENTITY] = _suggested_entity(
+                self.hass, printer, "binary_sensor",
+                ("_connection", "_konnektivitat"),
+            )
+            defaults[CONF_PRINTER_IMAGE_ENTITY] = _suggested_entity(
+                self.hass, printer, "image", ("_last_label_made",)
+            )
         return self.async_show_form(
-            step_id="printer_entities", data_schema=schema, errors=errors
+            step_id="printers",
+            data_schema=_printer_schema(self.hass, defaults),
+            errors=errors,
         )
 
     @staticmethod
@@ -255,75 +247,43 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_printers(self, user_input=None):
-        """Select the NIIMBOT printer to configure."""
-        current = self.config_entry.options.get(
-            CONF_PRINTER_ENTITY,
-            self.config_entry.data.get(CONF_PRINTER_ENTITY),
-        )
-        if user_input is not None:
-            self._selected_printer = user_input.get(CONF_PRINTER_ENTITY)
-            if self._selected_printer:
-                return await self.async_step_printer_entities()
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_PRINTER_ENTITY, default=current): _printer_selector(self.hass)
-            }
-        )
-        return self.async_show_form(step_id="printers", data_schema=schema)
-
-    async def async_step_printer_entities(self, user_input=None):
-        """Select the connection and last-label image entities."""
-        configured_printer = self.config_entry.options.get(
-            CONF_PRINTER_ENTITY, self.config_entry.data.get(CONF_PRINTER_ENTITY)
-        )
-        same_printer = self._selected_printer == configured_printer
-        current_connection = (
-            self.config_entry.options.get(
+        """Configure all NIIMBOT entities together."""
+        current = {
+            CONF_PRINTER_ENTITY: self.config_entry.options.get(
+                CONF_PRINTER_ENTITY,
+                self.config_entry.data.get(CONF_PRINTER_ENTITY, ""),
+            ),
+            CONF_PRINTER_CONNECTION_ENTITY: self.config_entry.options.get(
                 CONF_PRINTER_CONNECTION_ENTITY,
-                self.config_entry.data.get(CONF_PRINTER_CONNECTION_ENTITY),
-            ) if same_printer else ""
-        )
-        current_image = (
-            self.config_entry.options.get(
+                self.config_entry.data.get(CONF_PRINTER_CONNECTION_ENTITY, ""),
+            ),
+            CONF_PRINTER_IMAGE_ENTITY: self.config_entry.options.get(
                 CONF_PRINTER_IMAGE_ENTITY,
-                self.config_entry.data.get(CONF_PRINTER_IMAGE_ENTITY),
-            ) if same_printer else ""
-        )
+                self.config_entry.data.get(CONF_PRINTER_IMAGE_ENTITY, ""),
+            ),
+        }
+        errors = {}
         if user_input is not None:
+            printer = user_input.get(CONF_PRINTER_ENTITY)
             connection = user_input.get(CONF_PRINTER_CONNECTION_ENTITY)
             image = user_input.get(CONF_PRINTER_IMAGE_ENTITY, "")
-            if connection:
+            if not printer:
+                errors["base"] = "no_printer"
+            elif not connection:
+                errors["base"] = "no_connection_entity"
+            else:
                 return self.async_create_entry(
                     title="",
                     data={
-                        CONF_PRINTER_ENTITY: self._selected_printer,
-                        CONF_PRINTER_ENTITIES: [self._selected_printer],
+                        CONF_PRINTER_ENTITY: printer,
+                        CONF_PRINTER_ENTITIES: [printer],
                         CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
                     },
                 )
 
-        current_connection = current_connection or _suggested_entity(
-            self.hass, self._selected_printer, "binary_sensor",
-            ("_connection", "_konnektivitat")
-        )
-        current_image = current_image or _suggested_entity(
-            self.hass, self._selected_printer, "image", ("_last_label_made",)
-        )
-        schema = vol.Schema(
-            {
-                vol.Required(
-                    CONF_PRINTER_CONNECTION_ENTITY, default=current_connection
-                ): _related_selector(self.hass, self._selected_printer, "binary_sensor"),
-                vol.Optional(
-                    CONF_PRINTER_IMAGE_ENTITY, default=current_image
-                ): _related_selector(
-                    self.hass, self._selected_printer, "image", optional=True
-                ),
-            }
-        )
         return self.async_show_form(
-            step_id="printer_entities",
-            data_schema=schema,
-            errors={"base": "no_connection_entity"} if user_input is not None else {},
+            step_id="printers",
+            data_schema=_printer_schema(self.hass, current),
+            errors=errors,
         )
