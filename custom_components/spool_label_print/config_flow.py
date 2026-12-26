@@ -34,16 +34,28 @@ def _printer_entities(hass):
     )
 
 
-def _printer_selector(hass, current):
+def _printer_selector(hass):
     """Build a multi-select containing configured NIIMBOT image entities."""
-    entities = _printer_entities(hass)
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
             options=[
                 {"value": entity_id, "label": entity_id}
-                for entity_id in entities
+                for entity_id in _printer_entities(hass)
             ],
             multiple=True,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
+def _default_printer_selector(hass):
+    """Build a single-select containing configured NIIMBOT image entities."""
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=[
+                {"value": entity_id, "label": entity_id}
+                for entity_id in _printer_entities(hass)
+            ],
             mode=selector.SelectSelectorMode.DROPDOWN,
         )
     )
@@ -100,22 +112,28 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             selected = user_input.get(CONF_PRINTER_ENTITIES, [])
+            default_printer = user_input.get(CONF_PRINTER_ENTITY)
             if not selected:
                 errors["base"] = "no_printer"
+            elif default_printer not in selected:
+                errors["base"] = "invalid_default_printer"
             else:
                 return self.async_create_entry(
                     title=f"BamBuddy ({self._server_data[CONF_BASE_URL].split('://', 1)[-1]})",
                     data={
                         **self._server_data,
                         CONF_PRINTER_ENTITIES: selected,
-                        CONF_PRINTER_ENTITY: selected[0],
+                        CONF_PRINTER_ENTITY: default_printer,
                     },
                 )
 
         schema = vol.Schema(
             {
                 vol.Required(CONF_PRINTER_ENTITIES, default=[]): _printer_selector(
-                    self.hass, []
+                    self.hass
+                ),
+                vol.Required(CONF_PRINTER_ENTITY): _default_printer_selector(
+                    self.hass
                 )
             }
         )
@@ -203,23 +221,42 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
                 if self.config_entry.data.get(CONF_PRINTER_ENTITY) else [],
             ),
         )
+        default_printer = self.config_entry.options.get(
+            CONF_PRINTER_ENTITY,
+            self.config_entry.data.get(CONF_PRINTER_ENTITY),
+        )
+        if default_printer not in current and current:
+            default_printer = current[0]
+
         if user_input is not None:
             selected = user_input.get(CONF_PRINTER_ENTITIES, [])
-            return self.async_create_entry(
-                title="",
-                data={
-                    CONF_PRINTER_ENTITIES: selected,
-                    CONF_PRINTER_ENTITY: selected[0] if selected else "",
-                },
-            )
+            default_printer = user_input.get(CONF_PRINTER_ENTITY)
+            if not selected:
+                errors = {"base": "no_printer"}
+            elif default_printer not in selected:
+                errors = {"base": "invalid_default_printer"}
+            else:
+                return self.async_create_entry(
+                    title="",
+                    data={
+                        CONF_PRINTER_ENTITIES: selected,
+                        CONF_PRINTER_ENTITY: default_printer,
+                    },
+                )
+        else:
+            errors = {}
 
         schema = vol.Schema(
             {
-                vol.Optional(
+                vol.Required(
                     CONF_PRINTER_ENTITIES, default=current
-                ): _printer_selector(self.hass, current)
+                ): _printer_selector(self.hass),
+                vol.Required(
+                    CONF_PRINTER_ENTITY,
+                    default=default_printer or (current[0] if current else ""),
+                ): _default_printer_selector(self.hass),
             }
         )
         return self.async_show_form(
-            step_id="printers", data_schema=schema
+            step_id="printers", data_schema=schema, errors=errors
         )
