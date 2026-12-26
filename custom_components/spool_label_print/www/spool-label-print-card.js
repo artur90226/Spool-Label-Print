@@ -12,7 +12,7 @@ class SpoolLabelPrintCard extends HTMLElement {
     } catch (e) { this.status = e.message || "Fehler beim Laden"; }
     this.render();
   }
-  async preview() {
+  async createPreview() {
     if (!this.spool) return;
     this.status = "Erstelle Vorschau …"; this.render();
     try {
@@ -46,7 +46,7 @@ class SpoolLabelPrintCard extends HTMLElement {
     this.innerHTML = '<ha-card header="Spool Label Print"><div class="content"><label>Filament</label><select id="spool"><option value="">Filament auswählen</option>'+opts+'</select><div class="printer">Drucker: '+this.esc(this.printerName||this.printer||"Nicht verfügbar")+'</div><div class="actions"><mwc-button id="preview" raised>Vorschau</mwc-button><mwc-button id="print" raised>Drucken</mwc-button></div>'+(this.image?'<div class="preview"><img src="'+this.esc(this.image)+'" alt="Etikettvorschau"></div>':'')+'<p class="status">'+this.esc(this.status||"")+'</p></div></ha-card>';
     this.querySelector("#spool").value=this.spool||"";
     this.querySelector("#spool").addEventListener("change",e=>{this.spool=e.target.value;this.image="";});
-    this.querySelector("#preview").addEventListener("click",()=>this.preview());
+    this.querySelector("#preview").addEventListener("click",()=>this.createPreview());
     this.querySelector("#print").addEventListener("click",()=>this.print());
     const style=document.createElement("style");
     style.textContent='.content{padding:16px}label{display:block;font-weight:600;margin:8px 0 5px}.printer{color:var(--secondary-text-color);font-size:0.9em;margin-top:12px}select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}.actions{display:flex;gap:8px;margin:16px 0}.preview{text-align:center;background:var(--secondary-background-color);padding:12px;border-radius:8px}.preview img{max-width:100%;height:auto}.status{color:var(--secondary-text-color)}';
