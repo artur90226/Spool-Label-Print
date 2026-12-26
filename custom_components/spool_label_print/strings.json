@@ -3,25 +3,19 @@
     "step": {
       "user": {
         "title": "BamBuddy verbinden",
-        "description": "BamBuddy-Serveradresse und API-Key eingeben. Die Verbindung wird geprüft, bevor die Druckerauswahl erscheint.",
+        "description": "BamBuddy-Serveradresse und API-Key eingeben. Die Verbindung wird geprüft, bevor die Druckereinstellungen erscheinen.",
         "data": {
           "base_url": "BamBuddy-Serveradresse",
           "api_key": "API-Key"
         }
       },
       "printers": {
-        "title": "NIIMBOT-Drucker auswählen",
-        "description": "Wähle den einen NIIMBOT-Drucker aus, den Spool Label Print verwenden soll.",
+        "title": "NIIMBOT konfigurieren",
+        "description": "Alle Einstellungen für den einen verwendeten NIIMBOT-Drucker auf dieser Seite auswählen.",
         "data": {
-          "printer_entity": "NIIMBOT-Drucker"
-        }
-      },
-      "printer_entities": {
-        "title": "NIIMBOT-Entities auswählen",
-        "description": "Wähle den Bluetooth-Verbindungsstatus und optional das Bild des zuletzt gedruckten Etiketts für den ausgewählten Drucker.",
-        "data": {
+          "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_connection_entity": "Bluetooth-Verbindungsstatus",
-          "printer_image_entity": "Bild des letzten Etiketts"
+          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)"
         }
       }
     },
@@ -55,18 +49,12 @@
         }
       },
       "printers": {
-        "title": "NIIMBOT-Drucker auswählen",
-        "description": "Hier kannst du den verwendeten NIIMBOT-Drucker ändern. Spool Label Print verwendet jeweils genau einen Drucker.",
+        "title": "NIIMBOT konfigurieren",
+        "description": "Alle Einstellungen für den einen verwendeten NIIMBOT-Drucker auf dieser Seite ändern.",
         "data": {
-          "printer_entity": "NIIMBOT-Drucker"
-        }
-      },
-      "printer_entities": {
-        "title": "NIIMBOT-Entities auswählen",
-        "description": "Wähle den Bluetooth-Verbindungsstatus und optional das Bild des zuletzt gedruckten Etiketts für den ausgewählten Drucker.",
-        "data": {
+          "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_connection_entity": "Bluetooth-Verbindungsstatus",
-          "printer_image_entity": "Bild des letzten Etiketts"
+          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)"
         }
       }
     },
