@@ -283,6 +283,84 @@ async def _async_print_png(hass: HomeAssistant, call: ServiceCall) -> None:
     )
 
 
+async def _get_selected_spool_id(hass: HomeAssistant) -> int:
+    """Resolve the selected spool ID from this integration's dropdown entity."""
+    from homeassistant.helpers import entity_registry as er
+
+    registry = er.async_get(hass)
+    select_entity_id = next(
+        (
+            entity.entity_id
+            for entity in registry.entities.values()
+            if entity.platform == DOMAIN and entity.domain == "select"
+            and entity.unique_id.endswith("_spool_selector")
+        ),
+        "select.bambuddy_spule",
+    )
+    state = hass.states.get(select_entity_id)
+    if state is None or state.state in ("unknown", "unavailable"):
+        raise HomeAssistantError("The BamBuddy Filament-Auswahl ist nicht verfügbar.")
+    spool_id = state.attributes.get("selected_spool_id")
+    if isinstance(spool_id, bool) or not isinstance(spool_id, int) or spool_id < 1:
+        raise ServiceValidationError("Bitte zuerst ein Filament in der BamBuddy-Auswahl auswählen.")
+    return spool_id
+
+
+def _get_single_entry(hass: HomeAssistant):
+    """Return the single configured BamBuddy entry and client."""
+    entries = [
+        entry for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.state.name == "LOADED"
+    ]
+    if len(entries) != 1:
+        raise HomeAssistantError(
+            "Für diese Aktion muss genau eine geladene BamBuddy-Verbindung eingerichtet sein."
+        )
+    entry = entries[0]
+    client = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if client is None:
+        raise HomeAssistantError("Die BamBuddy-Verbindung ist nicht geladen.")
+    return entry, client
+
+
+async def _async_preview_selected(hass: HomeAssistant) -> None:
+    """Render the currently selected spool and update the native image entity."""
+    entry, client = _get_single_entry(hass)
+    spool_id = await _get_selected_spool_id(hass)
+    try:
+        png = await client.render_spool_label(spool_id)
+    except BamBuddyApiError as err:
+        raise HomeAssistantError(str(err)) from err
+
+    runtime = hass.data.setdefault(f"{DOMAIN}_runtime", {}).get(entry.entry_id)
+    if runtime is None or runtime.get("preview_entity") is None:
+        raise HomeAssistantError("Die Vorschau-Image-Entity ist noch nicht verfügbar.")
+    runtime["preview_entity"].set_image(png)
+
+
+async def _async_print_selected(hass: HomeAssistant) -> None:
+    """Render the selected spool and print it using the configured NIIMBOT."""
+    entry, client = _get_single_entry(hass)
+    spool_id = await _get_selected_spool_id(hass)
+    printer = entry.options.get("printer_entity") or entry.data.get("printer_entity")
+    connection_entity = (
+        entry.options.get("printer_connection_entity")
+        or entry.data.get("printer_connection_entity")
+    )
+    if not printer:
+        raise HomeAssistantError("In den Integrationseinstellungen ist kein NIIMBOT-Drucker gewählt.")
+    connection = hass.states.get(connection_entity) if connection_entity else None
+    if connection is None or connection.state != "on":
+        raise HomeAssistantError("Der NIIMBOT-Drucker ist nicht verbunden.")
+
+    try:
+        png = await client.render_spool_label(spool_id)
+    except BamBuddyApiError as err:
+        raise HomeAssistantError(str(err)) from err
+
+    await _send_png_to_niimbot(hass, png, printer, copies=1)
+
+
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register actions once per Home Assistant instance."""
     if hass.services.has_service(DOMAIN, SERVICE_PRINT_SPOOL_LABEL):
@@ -306,3 +384,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         handle_print_png,
         schema=PRINT_PNG_SCHEMA,
     )
+
+    async def handle_preview(call: ServiceCall) -> None:
+        await _async_preview_selected(hass)
+
+    async def handle_print_selected(call: ServiceCall) -> None:
+        await _async_print_selected(hass)
+
+    hass.services.async_register(DOMAIN, "preview", handle_preview)
+    hass.services.async_register(DOMAIN, "print", handle_print_selected)
