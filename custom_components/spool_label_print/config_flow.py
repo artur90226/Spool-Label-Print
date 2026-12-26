@@ -1,4 +1,4 @@
-""""Config flow and settings for Spool Label Print."""
+"""Config flow and settings for Spool Label Print."""
 from __future__ import annotations
 
 import voluptuous as vol
