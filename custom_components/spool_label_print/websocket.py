@@ -45,8 +45,12 @@ def async_register_websocket(hass):
 
         allowed = entry.options.get(
             CONF_PRINTER_ENTITIES,
-            [entry.options.get(CONF_PRINTER_ENTITY)]
-            if entry.options.get(CONF_PRINTER_ENTITY) else [],
+            entry.data.get(
+                CONF_PRINTER_ENTITIES,
+                [entry.options.get(CONF_PRINTER_ENTITY) or entry.data.get(CONF_PRINTER_ENTITY)]
+                if (entry.options.get(CONF_PRINTER_ENTITY) or entry.data.get(CONF_PRINTER_ENTITY))
+                else [],
+            ),
         )
         printers = []
         for entity_id in allowed:
@@ -56,9 +60,9 @@ def async_register_websocket(hass):
                     "entity_id": entity_id,
                     "name": state.name or entity_id,
                 })
-        default_printer = entry.options.get(CONF_PRINTER_ENTITY) or (
-            printers[0]["entity_id"] if printers else ""
-        )
+        default_printer = entry.options.get(CONF_PRINTER_ENTITY)
+            or entry.data.get(CONF_PRINTER_ENTITY)
+            or (printers[0]["entity_id"] if printers else "")
         connection.send_result(msg["id"], {
             "entry_id": entry.entry_id,
             "spools": [
@@ -108,14 +112,17 @@ def async_register_websocket(hass):
         entry = hass.config_entries.async_get_entry(msg["entry_id"])
         client = hass.data.get(DOMAIN, {}).get(msg["entry_id"])
         allowed = (
-            entry.options.get(CONF_PRINTER_ENTITIES, [])
+            entry.options.get(
+                CONF_PRINTER_ENTITIES,
+                entry.data.get(CONF_PRINTER_ENTITIES, []),
+            )
             if entry else []
         )
         if not allowed and entry:
-            legacy = entry.options.get(CONF_PRINTER_ENTITY)
+            legacy = entry.options.get(CONF_PRINTER_ENTITY) or entry.data.get(CONF_PRINTER_ENTITY)
             allowed = [legacy] if legacy else []
         printer = msg.get("printer_entity") or (
-            entry.options.get(CONF_PRINTER_ENTITY) if entry else None
+            (entry.options.get(CONF_PRINTER_ENTITY) or entry.data.get(CONF_PRINTER_ENTITY)) if entry else None
         )
         if client is None or entry is None:
             connection.send_error(msg["id"], "not_found", "BamBuddy connection is not loaded")
