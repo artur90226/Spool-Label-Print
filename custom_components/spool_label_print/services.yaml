@@ -1,3 +1,13 @@
+preview:
+  name: Generate label preview
+  description: Render the currently selected BamBuddy spool and update the Spool Label Print preview image entity. The NIIMBOT printer may be offline.
+  fields: {}
+
+print:
+  name: Print selected spool
+  description: Render the currently selected BamBuddy spool and print it on the NIIMBOT printer configured in this integration.
+  fields: {}
+
 print_spool_label:
   name: Print BamBuddy spool label
   description: Render one spool with BamBuddy's own label renderer and print the PNG on a NIIMBOT B1.
