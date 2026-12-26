@@ -273,13 +273,21 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_printer_entities(self, user_input=None):
         """Select the connection and last-label image entities."""
-        current_connection = self.config_entry.options.get(
-            CONF_PRINTER_CONNECTION_ENTITY,
-            self.config_entry.data.get(CONF_PRINTER_CONNECTION_ENTITY),
+        configured_printer = self.config_entry.options.get(
+            CONF_PRINTER_ENTITY, self.config_entry.data.get(CONF_PRINTER_ENTITY)
         )
-        current_image = self.config_entry.options.get(
-            CONF_PRINTER_IMAGE_ENTITY,
-            self.config_entry.data.get(CONF_PRINTER_IMAGE_ENTITY),
+        same_printer = self._selected_printer == configured_printer
+        current_connection = (
+            self.config_entry.options.get(
+                CONF_PRINTER_CONNECTION_ENTITY,
+                self.config_entry.data.get(CONF_PRINTER_CONNECTION_ENTITY),
+            ) if same_printer else ""
+        )
+        current_image = (
+            self.config_entry.options.get(
+                CONF_PRINTER_IMAGE_ENTITY,
+                self.config_entry.data.get(CONF_PRINTER_IMAGE_ENTITY),
+            ) if same_printer else ""
         )
         if user_input is not None:
             connection = user_input.get(CONF_PRINTER_CONNECTION_ENTITY)
