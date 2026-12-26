@@ -19,6 +19,14 @@ print_spool_label:
         entity:
           domain: sensor
           integration: spool_label_print
+    spool_select_entity:
+      name: BamBuddy spool dropdown
+      description: Select the restored dropdown entity. The currently selected spool ID is used by scripts and dashboard cards.
+      required: false
+      selector:
+        entity:
+          domain: select
+          integration: spool_label_print
     printer_entity:
       name: NIIMBOT printer
       description: Select any entity belonging to the configured NIIMBOT printer.
