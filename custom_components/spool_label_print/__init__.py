@@ -17,7 +17,7 @@ from .websocket import async_register_websocket
 PLATFORMS = ["sensor", "select"]
 STATIC_URL = f"/{DOMAIN}"
 STATIC_DIR = Path(__file__).parent / "www"
-CARD_URL = f"{STATIC_URL}/spool-label-print-card.js"
+CARD_URL = f"{STATIC_URL}/spool-label-print-card.js?v=20261226-2"
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
