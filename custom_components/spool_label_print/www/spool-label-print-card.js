@@ -10,6 +10,7 @@ class SpoolLabelPrintCard extends HTMLElement {
       this.printer = this.config.printer || this.data.default_printer || this.data.printers[0]?.entity_id || "";
       this.printerName = this.data.printers.find(p => p.entity_id === this.printer)?.name || this.printer;
       this.connectionEntity = this.data.printer_connection_entity || "";
+      this.imageEntity = this.data.printer_image_entity || "";
       this.status = "";
     } catch (e) { this.status = e.message || "Fehler beim Laden"; }
     this.render();
@@ -49,7 +50,8 @@ class SpoolLabelPrintCard extends HTMLElement {
     const online = this.isPrinterOnline();
     const connectionText = online ? "Bluetooth verbunden" : "Bluetooth nicht verbunden";
     const connectionIcon = online ? "mdi:bluetooth" : "mdi:bluetooth-off";
-    const lastLabelImage = this._hass?.states?.["image.niimbot_b1_last_label_made"]?.attributes?.entity_picture || "";
+    const lastLabelPath = this.imageEntity ? this._hass?.states?.[this.imageEntity]?.attributes?.entity_picture : "";
+    const lastLabelImage = lastLabelPath ? (this._hass.hassUrl ? this._hass.hassUrl(lastLabelPath) : lastLabelPath) : "";
     this.innerHTML = '<ha-card header="Spool Label Print"><div class="content"><label>Filament</label><select id="spool"><option value="">Filament auswählen</option>'+opts+'</select><div class="connection '+(online?'online':'offline')+'"><ha-icon icon="'+connectionIcon+'"></ha-icon><span>'+this.esc(connectionText)+'</span></div><div class="printer">Drucker: '+this.esc(this.printerName||this.printer||"Nicht verfügbar")+'</div><div class="actions"><mwc-button id="preview" raised>Vorschau</mwc-button><mwc-button id="print" raised '+(online?'':'disabled')+'>Drucken</mwc-button></div>'+(this.image?'<div class="preview"><div class="image-title">Aktuelle Vorschau</div><img src="'+this.esc(this.image)+'" alt="Etikettvorschau"></div>':'')+(lastLabelImage?'<div class="last-label"><div class="image-title">Zuletzt gedrucktes Etikett</div><img src="'+this.esc(lastLabelImage)+'" alt="Zuletzt gedrucktes NIIMBOT-Etikett"></div>':'')+'<p class="status">'+this.esc(this.status||"")+'</p></div></ha-card>';
     this.querySelector("#spool").value=this.spool||"";
     this.querySelector("#spool").addEventListener("change",e=>{this.spool=e.target.value;this.image="";});
