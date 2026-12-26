@@ -1,0 +1,43 @@
+type: vertical-stack
+cards:
+  - type: entities
+    title: Spool Label Print
+    show_header_toggle: false
+    entities:
+      - entity: select.bambuddy_spule
+        name: Filament
+      - entity: binary_sensor.niimbot_connection
+        name: NIIMBOT Bluetooth
+  - type: picture-entity
+    entity: image.spool_label_print_preview
+    name: Etikettenvorschau
+    show_state: false
+    show_name: true
+    camera_view: auto
+    fit_mode: contain
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: Vorschau
+        icon: mdi:eye
+        tap_action:
+          action: perform-action
+          perform_action: spool_label_print.preview
+      - type: conditional
+        conditions:
+          - entity: binary_sensor.niimbot_connection
+            state: "on"
+        card:
+          type: button
+          name: Drucken
+          icon: mdi:printer
+          tap_action:
+            action: perform-action
+            perform_action: spool_label_print.print
+      - type: conditional
+        conditions:
+          - entity: binary_sensor.niimbot_connection
+            state_not: "on"
+        card:
+          type: markdown
+          content: "Bluetooth nicht verbunden – Drucken nicht möglich."
