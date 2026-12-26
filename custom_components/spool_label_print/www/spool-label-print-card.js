@@ -1,6 +1,7 @@
 class SpoolLabelPrintCard extends HTMLElement {
   setConfig(config) { this.config = config || {}; }
-  set hass(hass) { this._hass = hass; if (!this._loaded) { this._loaded = true; this.load(); } }
+  connectedCallback() { if (this._hass) { if (this.data || this.status) this.render(); else if (!this._loaded) { this._loaded = true; this.load(); } } }
+  set hass(hass) { this._hass = hass; if (!this._loaded) { this._loaded = true; this.load(); } else if (this.isConnected) { this.render(); } }
   async request(command, data = {}) { return this._hass.callWS({type: "spool_label_print/" + command, ...data}); }
   async load() {
     this.status = "Lade BamBuddy-Lager …"; this.render();
