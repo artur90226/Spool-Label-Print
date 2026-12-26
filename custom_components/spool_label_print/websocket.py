@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 
 import voluptuous as vol
+from homeassistant.helpers import entity_registry as er
 from homeassistant.components import websocket_api
 from homeassistant.core import callback
 
@@ -65,6 +66,22 @@ def async_register_websocket(hass):
             or entry.data.get(CONF_PRINTER_ENTITY)
             or (printers[0]["entity_id"] if printers else "")
         )
+        printer_connection_entity = None
+        if default_printer:
+            registry = er.async_get(hass)
+            printer_entry = registry.async_get(default_printer)
+            if printer_entry and printer_entry.device_id:
+                printer_connection_entity = next(
+                    (
+                        entity.entity_id
+                        for entity in registry.entities.values()
+                        if entity.device_id == printer_entry.device_id
+                        and entity.platform == "niimbot"
+                        and entity.entity_id.startswith("binary_sensor.")
+                        and entity.entity_id.endswith("_konnektivitat")
+                    ),
+                    None,
+                )
         connection.send_result(msg["id"], {
             "entry_id": entry.entry_id,
             "spools": [
@@ -81,6 +98,7 @@ def async_register_websocket(hass):
             ],
             "printers": printers,
             "default_printer": default_printer,
+            "printer_connection_entity": printer_connection_entity,
         })
 
     @websocket_api.websocket_command({
@@ -135,7 +153,10 @@ def async_register_websocket(hass):
         try:
             png = await client.render_spool_label(msg["spool_id"])
             await _send_png_to_niimbot(hass, png, printer, copies=msg["copies"])
-            connection.send_result(msg["id"], {"success": True})
+            connection.send_result(msg["id"], {
+                "success": True,
+                "image": "data:image/png;base64," + base64.b64encode(png).decode("ascii"),
+            })
         except Exception as err:
             connection.send_error(msg["id"], "print_failed", str(err))
 
