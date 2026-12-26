@@ -21,7 +21,8 @@
       "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
       "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
       "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
-      "no_printer": "Bitte mindestens einen NIIMBOT-Drucker auswählen."
+      "no_printer": "Bitte mindestens einen NIIMBOT-Drucker auswählen.",
+      "invalid_default_printer": "Der Standarddrucker muss in der ausgewählten Druckerliste enthalten sein."
     },
     "abort": {
       "already_configured": "Dieser BamBuddy-Server ist bereits eingerichtet."
@@ -46,16 +47,19 @@
       },
       "printers": {
         "title": "NIIMBOT-Drucker verwalten",
-        "description": "Drucker hinzufügen oder abwählen. Die Auswahl wird als verfügbare Druckerliste für die Karte gespeichert.",
+        "description": "Drucker hinzufügen oder abwählen und den Standarddrucker festlegen. Die Auswahl wird für die Karte gespeichert.",
         "data": {
-          "printer_entities": "Ausgewählte NIIMBOT-Drucker"
+          "printer_entities": "Ausgewählte NIIMBOT-Drucker",
+          "default_printer": "Standarddrucker"
         }
       }
     },
     "error": {
       "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
       "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
-      "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert."
+      "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
+      "no_printer": "Bitte mindestens einen NIIMBOT-Drucker auswählen.",
+      "invalid_default_printer": "Der Standarddrucker muss in der ausgewählten Druckerliste enthalten sein."
     }
   }
 }
