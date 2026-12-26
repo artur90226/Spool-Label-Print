@@ -9,8 +9,10 @@ from homeassistant.components import websocket_api
 from homeassistant.core import callback
 
 from .const import (
+    CONF_PRINTER_CONNECTION_ENTITY,
     CONF_PRINTER_ENTITIES,
     CONF_PRINTER_ENTITY,
+    CONF_PRINTER_IMAGE_ENTITY,
     DOMAIN,
 )
 from .services import _send_png_to_niimbot
@@ -66,22 +68,14 @@ def async_register_websocket(hass):
             or entry.data.get(CONF_PRINTER_ENTITY)
             or (printers[0]["entity_id"] if printers else "")
         )
-        printer_connection_entity = None
-        if default_printer:
-            registry = er.async_get(hass)
-            printer_entry = registry.async_get(default_printer)
-            if printer_entry and printer_entry.device_id:
-                printer_connection_entity = next(
-                    (
-                        entity.entity_id
-                        for entity in registry.entities.values()
-                        if entity.device_id == printer_entry.device_id
-                        and entity.platform == "niimbot"
-                        and entity.entity_id.startswith("binary_sensor.")
-                        and entity.entity_id.endswith("_konnektivitat")
-                    ),
-                    None,
-                )
+        printer_connection_entity = (
+            entry.options.get(CONF_PRINTER_CONNECTION_ENTITY)
+            or entry.data.get(CONF_PRINTER_CONNECTION_ENTITY)
+        )
+        printer_image_entity = (
+            entry.options.get(CONF_PRINTER_IMAGE_ENTITY)
+            or entry.data.get(CONF_PRINTER_IMAGE_ENTITY)
+        )
         connection.send_result(msg["id"], {
             "entry_id": entry.entry_id,
             "spools": [
@@ -99,6 +93,7 @@ def async_register_websocket(hass):
             "printers": printers,
             "default_printer": default_printer,
             "printer_connection_entity": printer_connection_entity,
+            "printer_image_entity": printer_image_entity,
         })
 
     @websocket_api.websocket_command({
