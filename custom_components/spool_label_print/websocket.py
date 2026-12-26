@@ -60,9 +60,11 @@ def async_register_websocket(hass):
                     "entity_id": entity_id,
                     "name": state.name or entity_id,
                 })
-        default_printer = entry.options.get(CONF_PRINTER_ENTITY)
+        default_printer = (
+            entry.options.get(CONF_PRINTER_ENTITY)
             or entry.data.get(CONF_PRINTER_ENTITY)
             or (printers[0]["entity_id"] if printers else "")
+        )
         connection.send_result(msg["id"], {
             "entry_id": entry.entry_id,
             "spools": [
