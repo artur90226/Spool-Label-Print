@@ -2,32 +2,60 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect BamBuddy",
-        "description": "Enter the BamBuddy base URL and an API key with Read Status permission to read the spool inventory.",
+        "title": "BamBuddy verbinden",
+        "description": "BamBuddy-Serveradresse und API-Key eingeben. Die Verbindung wird geprüft, bevor die Druckerauswahl erscheint.",
         "data": {
-          "base_url": "BamBuddy URL",
-          "api_key": "API key"
+          "base_url": "BamBuddy-Serveradresse",
+          "api_key": "API-Key"
+        }
+      },
+      "printers": {
+        "title": "NIIMBOT-Drucker auswählen",
+        "description": "Wähle mindestens einen bereits in Home Assistant eingerichteten NIIMBOT-Drucker aus. Erst danach wird die Integration eingerichtet.",
+        "data": {
+          "printer_entities": "Verfügbare NIIMBOT-Drucker"
         }
       }
     },
     "error": {
-      "invalid_url": "Enter a valid HTTP or HTTPS URL.",
-      "invalid_auth": "The API key was rejected or lacks inventory read permission.",
-      "cannot_connect": "Could not connect to BamBuddy or its response was invalid."
+      "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
+      "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
+      "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert.",
+      "no_printer": "Bitte mindestens einen NIIMBOT-Drucker auswählen."
     },
     "abort": {
-      "already_configured": "This BamBuddy server is already configured."
+      "already_configured": "Dieser BamBuddy-Server ist bereits eingerichtet."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Printer settings",
-        "description": "Choose the default NIIMBOT printer for label printing.",
+        "title": "Spool Label Print konfigurieren",
+        "menu_options": {
+          "server": "BamBuddy-Server bearbeiten",
+          "printers": "NIIMBOT-Drucker verwalten"
+        }
+      },
+      "server": {
+        "title": "BamBuddy-Server bearbeiten",
+        "description": "Serveradresse oder API-Key ändern. Die Verbindung wird vor dem Speichern geprüft.",
         "data": {
-          "printer_entity": "Default NIIMBOT printer"
+          "base_url": "BamBuddy-Serveradresse",
+          "api_key": "API-Key"
+        }
+      },
+      "printers": {
+        "title": "NIIMBOT-Drucker verwalten",
+        "description": "Drucker hinzufügen oder abwählen. Die Auswahl wird als verfügbare Druckerliste für die Karte gespeichert.",
+        "data": {
+          "printer_entities": "Ausgewählte NIIMBOT-Drucker"
         }
       }
+    },
+    "error": {
+      "invalid_url": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
+      "invalid_auth": "Der API-Key wurde abgelehnt oder besitzt keine Leseberechtigung für das Lager.",
+      "cannot_connect": "BamBuddy konnte nicht erreicht werden oder hat eine ungültige Antwort geliefert."
     }
   }
 }
