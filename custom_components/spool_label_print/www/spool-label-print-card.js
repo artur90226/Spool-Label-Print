@@ -9,9 +9,30 @@ class SpoolLabelPrintCard extends HTMLElement {
     }
   }
   set hass(hass) {
+    const previous = this._relevantStateSignature;
     this._hass = hass;
-    if (!this._loaded) { this._loaded = true; this.load(); }
-    else if (this.isConnected) this.render();
+    if (!this._loaded) {
+      this._loaded = true;
+      this.load();
+      return;
+    }
+    const next = this.relevantStateSignature();
+    if (this.isConnected && next !== previous) {
+      this._relevantStateSignature = next;
+      this.render();
+    }
+  }
+  relevantStateSignature() {
+    const select = this._hass?.states?.[SPOOL_SELECT_ENTITY];
+    const connection = this.connectionEntity ? this._hass?.states?.[this.connectionEntity] : null;
+    const image = this.imageEntity ? this._hass?.states?.[this.imageEntity] : null;
+    return JSON.stringify({
+      selectState: select?.state,
+      selectedSpoolId: select?.attributes?.selected_spool_id,
+      options: select?.attributes?.options,
+      connection: connection?.state,
+      image: image?.attributes?.entity_picture,
+    });
   }
   async request(command, data = {}) {
     return this._hass.callWS({type: "spool_label_print/" + command, ...data});
@@ -35,16 +56,19 @@ class SpoolLabelPrintCard extends HTMLElement {
   }
   get selectedSpoolId() {
     const value = this.spoolSelectState?.attributes?.selected_spool_id;
-    return Number.isInteger(value) ? value : null;
+    const parsed = Number(value);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
   }
   async selectSpool(option) {
     this.image = "";
-    this.status = "";
+    this.status = "Filament wird ausgewählt …";
+    this.render();
     try {
       await this._hass.callService("select", "select_option", {
         entity_id: SPOOL_SELECT_ENTITY,
         option,
       });
+      this.status = "";
     } catch (e) {
       this.status = e.message || "Filament konnte nicht ausgewählt werden";
       this.render();
@@ -127,8 +151,7 @@ class SpoolLabelPrintCard extends HTMLElement {
       '<div class="connection ' + (online ? "online" : "offline") + '">' +
       '<ha-icon icon="' + connectionIcon + '"></ha-icon><span>' +
       this.esc(connectionText) + '</span></div>' +
-      '<div class="actions"><mwc-button id="preview" raised ' +
-      (selectedSpoolId ? "" : "disabled") + '>Vorschau</mwc-button>' +
+      '<div class="actions"><mwc-button id="preview" raised>Vorschau</mwc-button>' +
       '<mwc-button id="print" raised ' +
       (online && selectedSpoolId ? "" : "disabled") + '>Drucken</mwc-button></div>' +
       (this.image ? '<div class="preview"><div class="image-title">Aktuelle Vorschau</div>' +
@@ -140,6 +163,7 @@ class SpoolLabelPrintCard extends HTMLElement {
             '<span>Noch kein Etikett vorhanden</span></div>') + '</div>' : '') +
       '<p class="status">' + this.esc(this.status || "") + '</p></div></ha-card>';
 
+    this._relevantStateSignature = this.relevantStateSignature();
     this.querySelector("#spool")?.addEventListener("change", e => this.selectSpool(e.target.value));
     this.querySelector("#preview")?.addEventListener("click", () => this.createPreview());
     this.querySelector("#print")?.addEventListener("click", () => this.print());
