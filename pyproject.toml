@@ -11,5 +11,9 @@ test = [
   "aiohttp>=3.9"
 ]
 
+[tool.setuptools.packages.find]
+include = ["custom_components*"]
+exclude = ["assets*", "tests*"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
