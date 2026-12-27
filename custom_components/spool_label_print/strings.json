@@ -11,11 +11,12 @@
       },
       "printers": {
         "title": "NIIMBOT konfigurieren",
-        "description": "NIIMBOT-Drucker, Bluetooth-Verbindungsstatus und optionales Bild des zuletzt gedruckten Etiketts auswählen.",
+        "description": "NIIMBOT-Drucker, Verbindungsstatus, optionales Etikettenbild und Drucker-Prüfaktion konfigurieren.",
         "data": {
           "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_connection_entity": "Bluetooth-Verbindungsstatus",
-          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)"
+          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)",
+          "printer_check_action": "NIIMBOT-Prüfaktion (Aktions-Editor)"
         }
       }
     },
@@ -50,11 +51,12 @@
       },
       "printers": {
         "title": "NIIMBOT konfigurieren",
-        "description": "NIIMBOT-Drucker, Bluetooth-Verbindungsstatus und optionales Bild des zuletzt gedruckten Etiketts auswählen.",
+        "description": "NIIMBOT-Drucker, Verbindungsstatus, optionales Etikettenbild und Drucker-Prüfaktion konfigurieren.",
         "data": {
           "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_connection_entity": "Bluetooth-Verbindungsstatus",
-          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)"
+          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)",
+          "printer_check_action": "NIIMBOT-Prüfaktion (Aktions-Editor)"
         }
       }
     },
