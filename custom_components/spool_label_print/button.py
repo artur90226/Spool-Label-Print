@@ -6,7 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 
-from .const import DOMAIN
+from .const import CONF_PRINTER_CONNECTION_ENTITY, DOMAIN
 from .services import async_run_configured_button_action
 
 
@@ -35,6 +35,14 @@ class SpoolLabelActionButton(ButtonEntity):
             name=f"Spool Label Print ({entry.title})",
             manufacturer="Spool Label Print",
         )
+
+    @property
+    def available(self) -> bool:
+        if self.action != "print":
+            return True
+        source = self.entry.options.get(CONF_PRINTER_CONNECTION_ENTITY) or self.entry.data.get(CONF_PRINTER_CONNECTION_ENTITY)
+        state = self.hass.states.get(source) if source else None
+        return state is not None and state.state == "on"
 
     async def async_press(self) -> None:
         await async_run_configured_button_action(self.hass, self.entry, self.action)
