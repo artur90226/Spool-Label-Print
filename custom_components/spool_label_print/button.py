@@ -20,13 +20,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 class SpoolLabelActionButton(ButtonEntity):
     """Run the action sequence configured in the integration options."""
 
-    _attr_has_entity_name = True
+    _attr_has_entity_name = False
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, action: str, name: str, icon: str) -> None:
         self.hass = hass
         self.entry = entry
         self.action = action
-        self._attr_name = name
+        self._attr_name = f"Spool Label Print {name}"
+        self._attr_suggested_object_id = f"spool_label_print_{action}"
         self._attr_icon = icon
         self._attr_unique_id = f"{entry.entry_id}_{action}_button"
         self._attr_device_info = DeviceInfo(
