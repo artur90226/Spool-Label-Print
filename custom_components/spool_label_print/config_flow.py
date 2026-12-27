@@ -299,6 +299,8 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
                         CONF_PRINTER_ENTITIES: [printer],
                         CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
+                        CONF_PREVIEW_ACTION: user_input.get(CONF_PREVIEW_ACTION, []),
+                        CONF_PRINT_ACTION: user_input.get(CONF_PRINT_ACTION, []),
                     },
                 )
 
