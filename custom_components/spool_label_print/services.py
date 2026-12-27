@@ -20,7 +20,6 @@ from .api import BamBuddyApiError, png_dimensions
 from .const import (
     DEFAULT_LABEL_DPI,
     DEFAULT_LABEL_TEMPLATE,
-    CONF_PRINTER_CONNECTION_ENTITY,
     CONF_PRINTER_ENTITY,
     DOMAIN,
     MAX_DATA_URI_CHARS,
