@@ -21,6 +21,9 @@ from .const import (
     DEFAULT_LABEL_DPI,
     DEFAULT_LABEL_TEMPLATE,
     CONF_PRINTER_ENTITY,
+    CONF_PREVIEW_ACTION,
+    CONF_PRINT_ACTION,
+    CONF_PRINTER_CHECK_ACTION,
     DOMAIN,
     MAX_DATA_URI_CHARS,
     MAX_IMAGE_BYTES,
@@ -357,23 +360,45 @@ async def _async_print_selected(hass: HomeAssistant) -> None:
 
 
 
+async def _run_action_sequence(hass: HomeAssistant, sequence, name: str, variables: dict | None = None) -> None:
+    """Execute a configured Home Assistant action sequence."""
+    if not sequence:
+        raise HomeAssistantError(f"Bitte zuerst die Aktion '{name}' in den Integrationseinstellungen konfigurieren.")
+    runner = Script(hass, sequence, f"Spool Label Print {name}", DOMAIN)
+    await runner.async_run(variables=variables or {})
+
 async def async_run_configured_button_action(hass: HomeAssistant, entry, action: str) -> None:
-    """Run preview/print directly or execute the configured printer-check sequence."""
-    loaded_entry, _client = _get_single_entry(hass)
+    """Run configured preview, print or printer-check action."""
+    loaded_entry, client = _get_single_entry(hass)
     if loaded_entry.entry_id != entry.entry_id:
         raise HomeAssistantError("Die BamBuddy-Verbindung ist nicht geladen.")
+    if action == "check":
+        sequence = entry.options.get(CONF_PRINTER_CHECK_ACTION, entry.data.get(CONF_PRINTER_CHECK_ACTION, []))
+        await _run_action_sequence(hass, sequence, "NIIMBOT prüfen")
+        return
+    spool_id = await _get_selected_spool_id(hass)
+    try:
+        png = await client.render_spool_label(spool_id, template=DEFAULT_LABEL_TEMPLATE, dpi=DEFAULT_LABEL_DPI)
+    except BamBuddyApiError as err:
+        raise HomeAssistantError(str(err)) from err
+    printer = entry.options.get(CONF_PRINTER_ENTITY) or entry.data.get(CONF_PRINTER_ENTITY)
+    if not printer:
+        raise HomeAssistantError("In den Integrationseinstellungen ist kein NIIMBOT-Drucker gewählt.")
+    width, height = png_dimensions(png)
+    data_uri = _encode_png_data_uri(png)
+    payload = [{"type": "dlimg", "x": 0, "y": 0, "url": data_uri, "xsize": width, "ysize": height, "mode": "contain"}]
+    variables = {"spool_id": spool_id, "printer_entity": printer, "png_data_uri": data_uri, "payload": payload, "width": width, "height": height, "copies": 1}
     if action == "preview":
-        await _async_preview_selected(hass)
+        runtime = hass.data.setdefault(f"{DOMAIN}_runtime", {}).get(entry.entry_id)
+        if runtime is None or runtime.get("preview_entity") is None:
+            raise HomeAssistantError("Die Vorschau-Image-Entity ist noch nicht verfügbar.")
+        runtime['preview_entity'].set_image(png)
+        sequence = entry.options.get(CONF_PREVIEW_ACTION, entry.data.get(CONF_PREVIEW_ACTION, []))
+        await _run_action_sequence(hass, sequence, "Vorschau", variables)
         return
     if action == "print":
-        await _async_print_selected(hass)
-        return
-    if action == "check":
-        sequence = entry.options.get("printer_check_action", entry.data.get("printer_check_action", []))
-        if not sequence:
-            raise HomeAssistantError("Bitte zuerst die NIIMBOT-Prüfaktion in den Integrationseinstellungen konfigurieren.")
-        runner = Script(hass, sequence, "Spool Label Print NIIMBOT prüfen", DOMAIN)
-        await runner.async_run()
+        sequence = entry.options.get(CONF_PRINT_ACTION, entry.data.get(CONF_PRINT_ACTION, []))
+        await _run_action_sequence(hass, sequence, "Drucken", variables)
         return
     raise ServiceValidationError("Unknown Spool Label Print button action.")
 
