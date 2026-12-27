@@ -27,7 +27,7 @@ class SpoolLabelActionButton(ButtonEntity):
         self.entry = entry
         self.action = action
         self._attr_name = f"Spool Label Print {name}"
-        self._attr_suggested_object_id = f"spool_label_print_{action}"
+        self._attr_suggested_object_id = "spool_label_print_vorschau" if action == "preview" else "spool_label_print_drucken"
         self._attr_icon = icon
         self._attr_unique_id = f"{entry.entry_id}_{action}_button"
         self._attr_device_info = DeviceInfo(
