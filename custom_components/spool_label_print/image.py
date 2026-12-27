@@ -22,7 +22,7 @@ async def async_setup_entry(
     runtime = hass.data.setdefault(f"{DOMAIN}_runtime", {}).setdefault(
         entry.entry_id, {"preview_image": None, "preview_entity": None}
     )
-    entity = BamBuddyLabelPreviewImage(entry, runtime)
+    entity = BamBuddyLabelPreviewImage(hass, entry, runtime)
     runtime["preview_entity"] = entity
     async_add_entities([entity])
 
@@ -35,8 +35,8 @@ class BamBuddyLabelPreviewImage(ImageEntity):
     _attr_suggested_object_id = "spool_label_print_preview"
     _attr_content_type = "image/png"
 
-    def __init__(self, entry: ConfigEntry, runtime: dict[str, Any]) -> None:
-        super().__init__()
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, runtime: dict[str, Any]) -> None:
+        super().__init__(hass)
         self._runtime = runtime
         self._attr_unique_id = f"{entry.entry_id}_label_preview"
         self._attr_device_info = DeviceInfo(
