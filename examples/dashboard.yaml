@@ -6,8 +6,6 @@ cards:
     entities:
       - entity: select.bambuddy_spule
         name: Filament
-      - entity: binary_sensor.spool_label_print_niimbot_verbunden
-        name: NIIMBOT verbunden
   - type: picture-entity
     entity: image.spool_label_print_preview
     name: Etikettenvorschau
@@ -25,3 +23,7 @@ cards:
         entity: button.spool_label_print_drucken
         name: Drucken
         icon: mdi:printer
+      - type: button
+        entity: button.spool_label_print_niimbot_pruefen
+        name: Drucker prüfen
+        icon: mdi:printer-check
