@@ -17,8 +17,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 class SpoolLabelPrinterOnline(BinarySensorEntity):
     """Expose the selected NIIMBOT online state under this integration."""
 
-    _attr_has_entity_name = True
-    _attr_name = "NIIMBOT verbunden"
+    _attr_has_entity_name = False
+    _attr_name = "Spool Label Print NIIMBOT verbunden"
+    _attr_suggested_object_id = "spool_label_print_niimbot_verbunden"
     _attr_icon = "mdi:printer-wireless"
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
