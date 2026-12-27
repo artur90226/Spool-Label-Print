@@ -11,13 +11,11 @@
       },
       "printers": {
         "title": "NIIMBOT konfigurieren",
-        "description": "Drucker, Verbindungsstatus und beide ausführbaren Aktionssequenzen konfigurieren. Die Aktionsfelder unterstützen UI- und YAML-Modus.",
+        "description": "NIIMBOT-Drucker, Bluetooth-Verbindungsstatus und optionales Bild des zuletzt gedruckten Etiketts auswählen.",
         "data": {
           "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_connection_entity": "Bluetooth-Verbindungsstatus",
-          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)",
-          "preview_action": "Vorschau-Aktion (UI-/YAML-Editor)",
-          "print_action": "Druck-Aktion (UI-/YAML-Editor)"
+          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)"
         }
       }
     },
@@ -52,13 +50,11 @@
       },
       "printers": {
         "title": "NIIMBOT konfigurieren",
-        "description": "Drucker, Verbindungsstatus und beide ausführbaren Aktionssequenzen konfigurieren. Die Aktionsfelder unterstützen UI- und YAML-Modus.",
+        "description": "NIIMBOT-Drucker, Bluetooth-Verbindungsstatus und optionales Bild des zuletzt gedruckten Etiketts auswählen.",
         "data": {
           "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_connection_entity": "Bluetooth-Verbindungsstatus",
-          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)",
-          "preview_action": "Vorschau-Aktion (UI-/YAML-Editor)",
-          "print_action": "Druck-Aktion (UI-/YAML-Editor)"
+          "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)"
         }
       }
     },
