@@ -1,4 +1,4 @@
-"""Configurable preview and print buttons for Spool Label Print."""
+"""Native preview and print buttons for Spool Label Print."""
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
@@ -18,7 +18,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
 
 class SpoolLabelActionButton(ButtonEntity):
-    """Run the action sequence configured in the integration options."""
+    """Run the native preview or print workflow."""
 
     _attr_has_entity_name = False
 
