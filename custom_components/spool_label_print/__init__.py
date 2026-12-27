@@ -9,7 +9,7 @@ from .api import BamBuddyClient
 from .const import CONF_API_KEY, CONF_BASE_URL, DOMAIN
 from .services import async_setup_services
 
-PLATFORMS = ["sensor", "select", "image", "binary_sensor", "button"]
+PLATFORMS = ["sensor", "select", "image", "button"]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
