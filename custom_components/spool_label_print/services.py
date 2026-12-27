@@ -365,7 +365,7 @@ async def _run_action_sequence(hass: HomeAssistant, sequence, name: str, variabl
     if not sequence:
         raise HomeAssistantError(f"Bitte zuerst die Aktion '{name}' in den Integrationseinstellungen konfigurieren.")
     runner = Script(hass, sequence, f"Spool Label Print {name}", DOMAIN)
-    await runner.async_run(variables=variables or {})
+    await runner.async_run(run_variables=variables or {})
 
 async def async_run_configured_button_action(hass: HomeAssistant, entry, action: str) -> None:
     """Run configured preview, print or printer-check action."""
