@@ -11,11 +11,13 @@
       },
       "printers": {
         "title": "NIIMBOT konfigurieren",
-        "description": "NIIMBOT-Drucker, optionales Etikettenbild und die Aktion zum Prüfen des Druckers konfigurieren.",
+        "description": "NIIMBOT-Drucker sowie eigene Aktionen für Vorschau, Drucken und Druckerprüfung konfigurieren.",
         "data": {
           "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)",
-          "printer_check_action": "NIIMBOT-Prüfaktion (Aktions-Editor)"
+          "printer_check_action": "NIIMBOT-Prüfaktion (Aktions-Editor)",
+          "preview_action": "Vorschau-Aktion (Aktions-Editor)",
+          "print_action": "Druck-Aktion (Aktions-Editor)"
         }
       }
     },
@@ -49,11 +51,13 @@
       },
       "printers": {
         "title": "NIIMBOT konfigurieren",
-        "description": "NIIMBOT-Drucker, optionales Etikettenbild und die Aktion zum Prüfen des Druckers konfigurieren.",
+        "description": "NIIMBOT-Drucker sowie eigene Aktionen für Vorschau, Drucken und Druckerprüfung konfigurieren.",
         "data": {
           "printer_entity": "Drucker-Bild-Entity (hass-niimbot)",
           "printer_image_entity": "Bild des zuletzt gedruckten Etiketts (optional)",
-          "printer_check_action": "NIIMBOT-Prüfaktion (Aktions-Editor)"
+          "printer_check_action": "NIIMBOT-Prüfaktion (Aktions-Editor)",
+          "preview_action": "Vorschau-Aktion (Aktions-Editor)",
+          "print_action": "Druck-Aktion (Aktions-Editor)"
         }
       }
     },
