@@ -9,7 +9,7 @@ from .api import BamBuddyClient
 from .const import CONF_API_KEY, CONF_BASE_URL, DOMAIN
 from .services import async_setup_services
 
-PLATFORMS = ["sensor", "select", "image"]
+PLATFORMS = ["sensor", "select", "image", "binary_sensor", "button"]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -30,8 +30,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(f"{DOMAIN}_runtime", {}).setdefault(
         entry.entry_id, {"preview_image": None, "preview_entity": None}
     )
+    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload entities when integration options change."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
