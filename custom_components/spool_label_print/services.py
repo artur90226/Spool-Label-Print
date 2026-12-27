@@ -14,6 +14,7 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.script import Script
 
 from .api import BamBuddyApiError, png_dimensions
 from .const import (
@@ -345,15 +346,8 @@ async def _async_print_selected(hass: HomeAssistant) -> None:
     entry, client = _get_single_entry(hass)
     spool_id = await _get_selected_spool_id(hass)
     printer = entry.options.get("printer_entity") or entry.data.get("printer_entity")
-    connection_entity = (
-        entry.options.get("printer_connection_entity")
-        or entry.data.get("printer_connection_entity")
-    )
     if not printer:
         raise HomeAssistantError("In den Integrationseinstellungen ist kein NIIMBOT-Drucker gewählt.")
-    connection = hass.states.get(connection_entity) if connection_entity else None
-    if connection is None or connection.state != "on":
-        raise HomeAssistantError("Der NIIMBOT-Drucker ist nicht verbunden.")
 
     try:
         png = await client.render_spool_label(spool_id)
@@ -365,16 +359,24 @@ async def _async_print_selected(hass: HomeAssistant) -> None:
 
 
 async def async_run_configured_button_action(hass: HomeAssistant, entry, action: str) -> None:
-    """Run the native preview or print workflow without user-defined scripts."""
+    """Run preview/print directly or execute the configured printer-check sequence."""
     loaded_entry, _client = _get_single_entry(hass)
     if loaded_entry.entry_id != entry.entry_id:
         raise HomeAssistantError("Die BamBuddy-Verbindung ist nicht geladen.")
     if action == "preview":
         await _async_preview_selected(hass)
-    elif action == "print":
+        return
+    if action == "print":
         await _async_print_selected(hass)
-    else:
-        raise ServiceValidationError("Unknown Spool Label Print button action.")
+        return
+    if action == "check":
+        sequence = entry.options.get("printer_check_action", entry.data.get("printer_check_action", []))
+        if not sequence:
+            raise HomeAssistantError("Bitte zuerst die NIIMBOT-Prüfaktion in den Integrationseinstellungen konfigurieren.")
+        runner = Script(hass, sequence, "Spool Label Print NIIMBOT prüfen", DOMAIN)
+        await runner.async_run()
+        return
+    raise ServiceValidationError("Unknown Spool Label Print button action.")
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
