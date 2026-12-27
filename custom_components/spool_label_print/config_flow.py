@@ -22,6 +22,7 @@ from .const import (
     CONF_PRINTER_ENTITIES,
     CONF_PRINTER_ENTITY,
     CONF_PRINTER_IMAGE_ENTITY,
+    CONF_PRINTER_CHECK_ACTION,
     DOMAIN,
 )
 
@@ -88,6 +89,10 @@ def _printer_schema(hass, defaults=None):
                 CONF_PRINTER_IMAGE_ENTITY,
                 default=defaults.get(CONF_PRINTER_IMAGE_ENTITY, ""),
             ): _entity_selector(hass, "image", optional=True),
+            vol.Optional(
+                CONF_PRINTER_CHECK_ACTION,
+                default=defaults.get(CONF_PRINTER_CHECK_ACTION, []),
+            ): selector.ActionSelector(),
         }
     )
 
@@ -157,6 +162,7 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_PRINTER_ENTITIES: [printer],
                         CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
+                        CONF_PRINTER_CHECK_ACTION: user_input.get(CONF_PRINTER_CHECK_ACTION, []),
                     },
                 )
 
@@ -260,6 +266,10 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
             CONF_PRINTER_IMAGE_ENTITY: self.config_entry.options.get(
                 CONF_PRINTER_IMAGE_ENTITY,
                 self.config_entry.data.get(CONF_PRINTER_IMAGE_ENTITY, ""),
+            ),
+            CONF_PRINTER_CHECK_ACTION: self.config_entry.options.get(
+                CONF_PRINTER_CHECK_ACTION,
+                self.config_entry.data.get(CONF_PRINTER_CHECK_ACTION, []),
             ),
         }
         errors = {}
