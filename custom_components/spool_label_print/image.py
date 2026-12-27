@@ -46,6 +46,17 @@ class BamBuddyLabelPreviewImage(ImageEntity):
         )
         self._last_updated: datetime | None = None
 
+    async def async_added_to_hass(self) -> None:
+        """Publish the live entity reference only after HA has added it."""
+        await super().async_added_to_hass()
+        self._runtime["preview_entity"] = self
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Clear the live reference when the entity is unloaded."""
+        if self._runtime.get("preview_entity") is self:
+            self._runtime["preview_entity"] = None
+        await super().async_will_remove_from_hass()
+
     @property
     def available(self) -> bool:
         """The preview entity is available even before the first image exists."""
