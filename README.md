@@ -37,7 +37,7 @@ The initial B1 preset uses BamBuddy's `box_40x30` label template at 203 dpi (320
 
 Open **Settings → Devices & services → Spool Label Print → Configure** (gear icon), choose **Drucker und Entities konfigurieren**, and confirm the printer image entity. The settings let you change the printer image entity, optional last-label image entity and NIIMBOT check action.
 
-The BamBuddy server URL and API key can be changed separately through **BamBuddy-Server bearbeiten**. After changing integration options, reload the dashboard page so the card fetches the updated settings.
+The BamBuddy server URL and API key can be changed separately through **BamBuddy-Server bearbeiten**. After changing integration options, reload the integration.
 
 If HACS does not show the integration immediately, refresh the HACS page and search again.
 
@@ -81,7 +81,7 @@ The NIIMBOT image entity and optional last-label image are selected in the integ
 
 ### Example dashboard
 
-The repository includes a ready-to-copy example at [`examples/dashboard.yaml`](examples/dashboard.yaml). It uses the native spool dropdown, preview image, the preview image and the three integration buttons.
+The repository includes a ready-to-copy native Lovelace example at [`examples/dashboard.yaml`](examples/dashboard.yaml). It uses the spool dropdown, preview image and three integration buttons. No custom Lovelace card or frontend resource is required.
 
 You can also build your own dashboard with Mushroom, Tile, Entities, Picture Entity, Button or other cards. The integration supplies the data and actions; the dashboard controls the appearance.
 
