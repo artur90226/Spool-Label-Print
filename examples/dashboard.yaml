@@ -6,8 +6,8 @@ cards:
     entities:
       - entity: select.bambuddy_spule
         name: Filament
-      - entity: binary_sensor.niimbot_connection
-        name: NIIMBOT Bluetooth
+      - entity: binary_sensor.spool_label_print_niimbot_verbunden
+        name: NIIMBOT verbunden
   - type: picture-entity
     entity: image.spool_label_print_preview
     name: Etikettenvorschau
@@ -18,26 +18,10 @@ cards:
   - type: horizontal-stack
     cards:
       - type: button
+        entity: button.spool_label_print_vorschau
         name: Vorschau
         icon: mdi:eye
-        tap_action:
-          action: perform-action
-          perform_action: spool_label_print.preview
-      - type: conditional
-        conditions:
-          - entity: binary_sensor.niimbot_connection
-            state: "on"
-        card:
-          type: button
-          name: Drucken
-          icon: mdi:printer
-          tap_action:
-            action: perform-action
-            perform_action: spool_label_print.print
-      - type: conditional
-        conditions:
-          - entity: binary_sensor.niimbot_connection
-            state_not: "on"
-        card:
-          type: markdown
-          content: "Bluetooth nicht verbunden – Drucken nicht möglich."
+      - type: button
+        entity: button.spool_label_print_drucken
+        name: Drucken
+        icon: mdi:printer
