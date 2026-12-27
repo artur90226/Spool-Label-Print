@@ -14,3 +14,6 @@ MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_DATA_URI_CHARS = 12 * 1024 * 1024
 NIIMBOT_MAX_WIDTH = 384
 WS_TYPE = "spool_label_print"
+
+CONF_PREVIEW_ACTION = "preview_action"
+CONF_PRINT_ACTION = "print_action"
