@@ -21,7 +21,7 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 SCAN_INTERVAL = timedelta(minutes=5)
-EMPTY_OPTION = "Keine Spulen verfügbar"
+EMPTY_OPTION = "Keine Auswahl"
 
 FIELD_LABELS_DE = {
     "id": "Spulen-ID",
@@ -111,6 +111,7 @@ class BamBuddySpoolSelect(CoordinatorEntity[BamBuddySelectCoordinator], SelectEn
     ) -> None:
         super().__init__(coordinator)
         self._selected_spool_id: int | None = None
+        self._entry_id = entry.entry_id
         self._attr_unique_id = f"{entry.entry_id}_spool_selector"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -132,9 +133,7 @@ class BamBuddySpoolSelect(CoordinatorEntity[BamBuddySelectCoordinator], SelectEn
 
     @property
     def options(self) -> list[str]:
-        if not self.coordinator.data:
-            return [EMPTY_OPTION]
-        return [
+        return [EMPTY_OPTION] + [
             self._option_label(spool_id, spool)
             for spool_id, spool in sorted(self.coordinator.data.items())
         ]
@@ -142,7 +141,7 @@ class BamBuddySpoolSelect(CoordinatorEntity[BamBuddySelectCoordinator], SelectEn
     @property
     def current_option(self) -> str | None:
         if self._selected_spool_id not in self.coordinator.data:
-            return EMPTY_OPTION if not self.coordinator.data else None
+            return EMPTY_OPTION
         return self._option_label(
             self._selected_spool_id,
             self.coordinator.data[self._selected_spool_id],
@@ -155,8 +154,15 @@ class BamBuddySpoolSelect(CoordinatorEntity[BamBuddySelectCoordinator], SelectEn
                 self._selected_spool_id = spool_id
                 self.async_write_ha_state()
                 return
-        if option != EMPTY_OPTION:
-            raise ValueError(f"Unknown BamBuddy spool option: {option}")
+        if option == EMPTY_OPTION:
+            self._selected_spool_id = None
+            runtime = self.hass.data.get(f"{DOMAIN}_runtime", {}).get(self._entry_id)
+            preview_entity = runtime.get("preview_entity") if runtime else None
+            if preview_entity is not None:
+                preview_entity.clear_image()
+            self.async_write_ha_state()
+            return
+        raise ValueError(f"Unknown BamBuddy spool option: {option}")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
