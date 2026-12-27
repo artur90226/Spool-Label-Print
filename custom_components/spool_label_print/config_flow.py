@@ -18,7 +18,6 @@ from .api import (
 from .const import (
     CONF_API_KEY,
     CONF_BASE_URL,
-    CONF_PRINTER_CONNECTION_ENTITY,
     CONF_PRINTER_ENTITIES,
     CONF_PRINTER_ENTITY,
     CONF_PRINTER_IMAGE_ENTITY,
@@ -81,10 +80,6 @@ def _printer_schema(hass, defaults=None):
                 CONF_PRINTER_ENTITY,
                 default=defaults.get(CONF_PRINTER_ENTITY) or None,
             ): _entity_selector(hass, "image"),
-            vol.Required(
-                CONF_PRINTER_CONNECTION_ENTITY,
-                default=defaults.get(CONF_PRINTER_CONNECTION_ENTITY) or None,
-            ): _entity_selector(hass, "binary_sensor"),
             vol.Optional(
                 CONF_PRINTER_IMAGE_ENTITY,
                 default=defaults.get(CONF_PRINTER_IMAGE_ENTITY, ""),
@@ -147,12 +142,9 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             printer = user_input.get(CONF_PRINTER_ENTITY)
-            connection = user_input.get(CONF_PRINTER_CONNECTION_ENTITY)
             image = user_input.get(CONF_PRINTER_IMAGE_ENTITY, "")
             if not printer:
                 errors["base"] = "no_printer"
-            elif not connection:
-                errors["base"] = "no_connection_entity"
             else:
                 return self.async_create_entry(
                     title=f"BamBuddy ({self._server_data[CONF_BASE_URL].split('://', 1)[-1]})",
@@ -160,7 +152,6 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         **self._server_data,
                         CONF_PRINTER_ENTITY: printer,
                         CONF_PRINTER_ENTITIES: [printer],
-                        CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
                         CONF_PRINTER_CHECK_ACTION: user_input.get(CONF_PRINTER_CHECK_ACTION, []),
                     },
@@ -170,10 +161,6 @@ class SpoolLabelPrintConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if _niimbot_entities(self.hass, "image"):
             printer = _niimbot_entities(self.hass, "image")[0]
             defaults[CONF_PRINTER_ENTITY] = printer
-            defaults[CONF_PRINTER_CONNECTION_ENTITY] = _suggested_entity(
-                self.hass, printer, "binary_sensor",
-                ("_connection", "_konnektivitat"),
-            )
             defaults[CONF_PRINTER_IMAGE_ENTITY] = _suggested_entity(
                 self.hass, printer, "image", ("_last_label_made",)
             )
@@ -259,10 +246,6 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
                 CONF_PRINTER_ENTITY,
                 self.config_entry.data.get(CONF_PRINTER_ENTITY, ""),
             ),
-            CONF_PRINTER_CONNECTION_ENTITY: self.config_entry.options.get(
-                CONF_PRINTER_CONNECTION_ENTITY,
-                self.config_entry.data.get(CONF_PRINTER_CONNECTION_ENTITY, ""),
-            ),
             CONF_PRINTER_IMAGE_ENTITY: self.config_entry.options.get(
                 CONF_PRINTER_IMAGE_ENTITY,
                 self.config_entry.data.get(CONF_PRINTER_IMAGE_ENTITY, ""),
@@ -289,8 +272,7 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
                         CONF_PRINTER_ENTITIES: [printer],
                         CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
-                        CONF_PREVIEW_ACTION: user_input.get(CONF_PREVIEW_ACTION, []),
-                        CONF_PRINT_ACTION: user_input.get(CONF_PRINT_ACTION, []),
+                        CONF_PRINTER_CHECK_ACTION: user_input.get(CONF_PRINTER_CHECK_ACTION, []),
                     },
                 )
 
