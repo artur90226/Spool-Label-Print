@@ -76,3 +76,9 @@ class BamBuddyLabelPreviewImage(ImageEntity):
         self._runtime["preview_image"] = image
         self._last_updated = datetime.now().astimezone()
         self.async_write_ha_state()
+
+    def clear_image(self) -> None:
+        """Clear the preview image and update the entity state."""
+        self._runtime["preview_image"] = None
+        self._last_updated = None
+        self.async_write_ha_state()
