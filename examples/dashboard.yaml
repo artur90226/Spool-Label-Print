@@ -5,25 +5,46 @@ cards:
     show_header_toggle: false
     entities:
       - entity: select.bambuddy_spule
-        name: Filament
+        name: Filament auswählen
+
   - type: picture-entity
-    entity: image.spool_label_print_preview
+    entity: image.bambuddy_spool_label_print_vorschau
     name: Etikettenvorschau
     show_state: false
     show_name: true
-    camera_view: auto
     fit_mode: contain
+
   - type: horizontal-stack
     cards:
       - type: button
-        entity: button.spool_label_print_vorschau
+        entity: button.bambuddy_spool_label_print_vorschau
         name: Vorschau
         icon: mdi:eye
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.bambuddy_spool_label_print_vorschau
+
       - type: button
-        entity: button.spool_label_print_drucken
+        entity: button.bambuddy_spool_label_print_drucken
         name: Drucken
         icon: mdi:printer
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.bambuddy_spool_label_print_drucken
+
       - type: button
-        entity: button.spool_label_print_niimbot_pruefen
+        entity: button.bambuddy_spool_label_print_niimbot_prufen
         name: Drucker prüfen
         icon: mdi:printer-check
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.bambuddy_spool_label_print_niimbot_prufen
