@@ -258,19 +258,15 @@ class SpoolLabelPrintOptionsFlow(config_entries.OptionsFlow):
         errors = {}
         if user_input is not None:
             printer = user_input.get(CONF_PRINTER_ENTITY)
-            connection = user_input.get(CONF_PRINTER_CONNECTION_ENTITY)
             image = user_input.get(CONF_PRINTER_IMAGE_ENTITY, "")
             if not printer:
                 errors["base"] = "no_printer"
-            elif not connection:
-                errors["base"] = "no_connection_entity"
             else:
                 return self.async_create_entry(
                     title="",
                     data={
                         CONF_PRINTER_ENTITY: printer,
                         CONF_PRINTER_ENTITIES: [printer],
-                        CONF_PRINTER_CONNECTION_ENTITY: connection,
                         CONF_PRINTER_IMAGE_ENTITY: image,
                         CONF_PRINTER_CHECK_ACTION: user_input.get(CONF_PRINTER_CHECK_ACTION, []),
                     },
